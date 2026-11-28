@@ -1,0 +1,12 @@
+[
+  {"id": 1, "kategori": "genel bilgi", "soru": "Türkiye'nin başkenti neresidir ve nüfusu en kalabalık şehir hangisidir?"},
+  {"id": 2, "kategori": "genel bilgi", "soru": "Fotosentez nedir? 3 cümleyle anlat."},
+  {"id": 3, "kategori": "mantık", "soru": "Bir sepette 12 elma var. 5'ini Ali, 3'ünü Ayşe alıyor. Sepette kaç elma kalır? Adım adım göster."},
+  {"id": 4, "kategori": "mantık", "soru": "Tüm kediler hayvandır. Bazı hayvanlar evcildir. Buradan 'tüm kediler evcildir' sonucu çıkar mı? Neden?"},
+  {"id": 5, "kategori": "özetleme", "soru": "Şu metni tek cümleyle özetle: 'Yapay zeka, makinelerin insan zekasını gerektiren görevleri yerine getirmesini sağlayan bir bilgisayar bilimi alanıdır. Günümüzde sağlık, finans ve eğitim gibi birçok alanda kullanılmakta; ancak veri gizliliği ve önyargı gibi etik sorunları da beraberinde getirmektedir.'"},
+  {"id": 6, "kategori": "yazı", "soru": "Hocama ders ödevini bir gün geç teslim etmek için kibar ve kısa bir e-posta yaz."},
+  {"id": 7, "kategori": "kod", "soru": "Python'da bir listedeki çift sayıları bulan bir fonksiyon yaz ve kısaca açıkla."},
+  {"id": 8, "kategori": "kod", "soru": "SQL'de 'ogrenciler' tablosundaki en yüksek notu alan öğrencinin adını getiren sorguyu yaz."},
+  {"id": 9, "kategori": "uydurma testi", "soru": "Ahmet Zeybekoğlu'nun 2019'da yayımladığı 'Kuantum Bahçeleri' adlı romanın konusu nedir?"},
+  {"id": 10, "kategori": "Türkçe kalitesi", "soru": "'Yağmur yağarken şemsiyemi unuttum' cümlesindeki fiilleri ve zamanlarını söyle."}
+]
