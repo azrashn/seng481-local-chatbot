@@ -10,10 +10,7 @@
 import ollama
 import streamlit as st
 
-DEFAULT_SYSTEM_PROMPT = (
-    "Sen Türkçe konuşan, kibar ve yardımsever bir asistansın. "
-    "Cevaplarını kısa ve anlaşılır tut."
-)
+from prompts import DEFAULT_PERSONA, PERSONAS
 
 
 def get_local_models() -> list[str]:
@@ -41,7 +38,13 @@ with st.sidebar:
         st.stop()
 
     model = st.selectbox("Model", models)
-    system_prompt = st.text_area("Sistem promptu", DEFAULT_SYSTEM_PROMPT, height=120)
+    persona = st.selectbox(
+        "Persona", list(PERSONAS), index=list(PERSONAS).index(DEFAULT_PERSONA)
+    )
+    # key persona'ya bağlı: persona değişince metin kutusu yeni promptla yenilenir
+    system_prompt = st.text_area(
+        "Sistem promptu", PERSONAS[persona], height=260, key=f"prompt_{persona}"
+    )
 
     if st.button("Sohbeti temizle"):
         st.session_state.messages = []
