@@ -2,13 +2,16 @@
 
 Çalıştırmak için:
     1. Ollama kurulu ve çalışıyor olmalı (https://ollama.com)
-    2. ollama pull llama3.2:3b
+    2. ollama pull gemma3:4b
     3. pip install -r requirements.txt
     4. streamlit run app.py
 """
 
 import ollama
 import streamlit as st
+
+# Model karşılaştırmasına göre seçilen varsayılan model (bkz. docs/model-karsilastirma.md)
+DEFAULT_MODEL = "gemma3:4b"
 
 DEFAULT_SYSTEM_PROMPT = (
     "Sen Türkçe konuşan, kibar ve yardımsever bir asistansın. "
@@ -36,11 +39,14 @@ with st.sidebar:
         st.error(
             "Ollama'ya bağlanılamadı veya yüklü model yok.\n\n"
             "Ollama'nın çalıştığından emin olun ve örneğin "
-            "`ollama pull llama3.2:3b` komutunu çalıştırın."
+            f"`ollama pull {DEFAULT_MODEL}` komutunu çalıştırın."
         )
         st.stop()
 
-    model = st.selectbox("Model", models)
+    # Varsayılan model yüklüyse onu seç, değilse listedeki ilk modeli
+    model = st.selectbox(
+        "Model", models, index=models.index(DEFAULT_MODEL) if DEFAULT_MODEL in models else 0
+    )
     system_prompt = st.text_area("Sistem promptu", DEFAULT_SYSTEM_PROMPT, height=120)
 
     if st.button("Sohbeti temizle"):

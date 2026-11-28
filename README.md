@@ -21,11 +21,13 @@ Açık kaynak bir büyük dil modelini (LLM) **tamamen kendi bilgisayarımızda*
 ## Kurulum
 
 1. **Ollama'yı kurun:** https://ollama.com/download
-2. **Bir model indirin** (8 GB RAM için önerilen):
+2. **Varsayılan modeli indirin** (8 GB RAM yeterli, yaklaşık 3,4 GB disk):
    ```bash
-   ollama pull llama3.2:3b
+   ollama pull gemma3:4b
    ```
-   Daha güçlü bilgisayarlar için `qwen3:8b` veya `gemma3:4b` de denenebilir.
+   Uygulama yüklüyse bu modeli otomatik seçer. Daha güçlü bilgisayarlarda (en az 16 GB RAM
+   veya 8 GB ekran kartı) `qwen3:8b` de kullanılabilir; biraz daha iyi ama yaklaşık 6 kat yavaş.
+   `llama3.2:3b` Türkçede zayıf kaldığı için önerilmez. Ayrıntılar: [docs/model-karsilastirma.md](docs/model-karsilastirma.md)
 3. **Python bağımlılıklarını kurun** (Python 3.10+):
    ```bash
    python -m venv .venv
@@ -46,7 +48,7 @@ Açık kaynak bir büyük dil modelini (LLM) **tamamen kendi bilgisayarımızda*
 - [x] Model seçimi ve düzenlenebilir sistem promptu
 - [ ] Sohbetleri kaydetme (SQLite)
 - [ ] PDF yükleyip belgeye göre soru sorma (RAG)
-- [ ] Model karşılaştırma raporu
+- [x] Model karşılaştırma raporu
 
 ## Çalışma düzeni
 
