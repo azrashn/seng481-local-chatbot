@@ -4,12 +4,13 @@
 **Repo:** `azrashn/seng481-local-chatbot`
 **İlgili issue:** #3 – Gereksinim analizi dokümanı
 **Hazırlayan:** Belis Özçelik (RAG, test ve dokümantasyon)
-**Sürüm:** 1.1 · **Tarih:** 29.11.2026 · **Durum:** İncelemede
+**Sürüm:** 1.2 · **Tarih:** 30.11.2026 · **Durum:** İncelemede
 
 | Sürüm | Tarih | Değişiklik | Yazar |
 |---|---|---|---|
 | 1.0 | 20.11.2026 | İlk sürüm | Belis Özçelik |
 | 1.1 | 29.11.2026 | Varsayılan model `gemma3:4b` (#5), persona seçimi (#6), proje takvimi ve cevap kalitesi gereksinimleri eklendi | Belis Özçelik |
+| 1.2 | 30.11.2026 | PR #17 inceleme düzeltmeleri: FR referansları, FR-3 kabul kriterleri koda göre ayrıldı, performans hedeflerinin ölçülmemiş olduğu belirtildi, NFR-10/11 doğrulama notları | Belis Özçelik |
 
 ---
 
@@ -31,7 +32,7 @@
 
 ### 1.1 Amaç
 
-Bu doküman, açık kaynak bir büyük dil modelini (LLM) Ollama üzerinden tamamen yerelde çalıştıran, Streamlit arayüzlü sohbet botunun gereksinimlerini tanımlar. Doküman; geliştirme ekibine ortak bir referans sağlamak, her özelliğin ne zaman "bitmiş" sayılacağını kabul kriterleriyle netleştirmek ve 6. haftadaki test planına (#13) temel oluşturmak için hazırlanmıştır. Yapısı IEEE 830 / ISO/IEC/IEEE 29148 yaklaşımını temel alır.
+Bu doküman, açık kaynak bir büyük dil modelini (LLM) Ollama üzerinden tamamen yerelde çalıştıran, Streamlit arayüzlü sohbet botunun gereksinimlerini tanımlar. Doküman; geliştirme ekibine ortak bir referans sağlamak, her özelliğin ne zaman "bitmiş" sayılacağını kabul kriterleriyle netleştirmek ve 10–11 Aralık'ta tamamlanacak test planına (#13) temel oluşturmak için hazırlanmıştır. Yapısı IEEE 830 / ISO/IEC/IEEE 29148 yaklaşımını temel alır.
 
 ### 1.2 Hedef okuyucular
 
@@ -195,16 +196,17 @@ Her gereksinim şu biçimde verilmiştir: **kod – başlık**, öncelik, ilgili
 **Kabul kriterleri:**
 - KK-2.1: Uygulama ilk açıldığında, yüklüyse `config`'teki varsayılan model seçili gelir; yüklü değilse listedeki ilk model seçilir.
 - KK-2.2: Sohbet ortasında model değiştirildiğinde mevcut sohbet geçmişi korunur ve bir sonraki yanıt yeni modelden gelir.
-- KK-2.3: Her asistan mesajının hangi modelle üretildiği kayıtta (FR-8) ve yanıt bilgilerinde (FR-15) tutulur.
+- KK-2.3: Her asistan mesajının hangi modelle üretildiği kayıtta (FR-7) ve yanıt bilgilerinde (FR-19) tutulur.
 
 #### FR-3 – Persona seçimi ve sistem promptunu düzenleme
 **Öncelik:** Should · **Issue:** mevcut, #6
 **Açıklama:** Kullanıcı hazır personalardan (Genel asistan, Ders asistanı, Kod asistanı) birini seçebilmeli; seçilen personanın sistem promptunu görüntüleyip değiştirebilmelidir. Tüm personalar `prompts.py`'deki ortak kuralları (yalnızca Türkçe cevap, uydurmama, belirsiz soruda açıklayıcı soru sorma, kısa cevap) içerir.
 **Kabul kriterleri:**
-- KK-3.1: Değiştirilen sistem promptu bir sonraki mesajdan itibaren uygulanır.
-- KK-3.2: Başka bir persona seçildiğinde metin kutusu o personanın promptuyla yenilenir; aynı personayı yeniden seçmek promptu varsayılan hâline döndürür.
-- KK-3.4: Uygulama ilk açıldığında "Genel asistan" personası seçili gelir.
-- KK-3.3: Sistem promptu boş bırakılırsa varsayılan prompt kullanılır.
+- KK-3.1: Değiştirilen sistem promptu bir sonraki mesajdan itibaren uygulanır. *(mevcut)*
+- KK-3.2: Başka bir persona seçildiğinde metin kutusu o personanın promptunu gösterir; bir personada yapılan düzenleme, oturum boyunca o personaya geri dönüldüğünde korunur. *(mevcut)*
+- KK-3.3: Uygulama ilk açıldığında "Genel asistan" personası seçili gelir. *(mevcut)*
+- KK-3.4: Sistem promptu boş bırakılırsa personanın varsayılan promptu kullanılır. *(planlandı – #6 ek düzeltmesi)*
+- KK-3.5: Kullanıcı düzenlediği promptu tek tıkla personanın varsayılan promptuna döndürebilir. *(planlandı – #6 ek düzeltmesi)*
 
 ### 4.2 Sohbet
 
@@ -393,7 +395,9 @@ Her gereksinim şu biçimde verilmiştir: **kod – başlık**, öncelik, ilgili
 
 ## 5. Fonksiyonel Olmayan Gereksinimler
 
-> **Referans donanım:** Aksi belirtilmedikçe performans hedefleri, ekipte en düşük yapılandırmayı temsil eden **8 GB RAM, ayrık GPU'su olmayan, 4+ çekirdekli bir dizüstü bilgisayar** ve varsayılan model `gemma3:4b` için verilmiştir. Karşılaştırma için: 8 GB VRAM'li bir GPU'da `gemma3:4b` soru başına ortalama 1,2 sn'de ve ~106 token/sn hızla cevap vermiştir (`docs/model-karsilastirma.md`); GPU'suz makinelerde süreler belirgin şekilde uzar. Ölçümler model belleğe yüklendikten sonra (ısınmış durumda) yapılır.
+> **Önemli:** Bu bölümdeki süre ve hız değerleri **henüz ölçülmemiş hedef varsayımlardır.** Ekipte referans yapılandırmada bir makine yoktur (ör. Esma: 32 GB RAM + RTX 5060 Laptop GPU, Windows 11; Belis: MacBook Air M2, 16 GB). Hedefler #13 kapsamında ekip makinelerinde ölçülecek ve sonuçlara göre güncellenecektir.
+>
+> **Referans donanım:** Aksi belirtilmedikçe performans hedefleri, projenin desteklemeyi amaçladığı en düşük yapılandırma olan **8 GB RAM, ayrık GPU'su olmayan, 4+ çekirdekli bir dizüstü bilgisayar** ve varsayılan model `gemma3:4b` için verilmiştir. Karşılaştırma için: 8 GB VRAM'li bir GPU'da `gemma3:4b` soru başına ortalama 1,2 sn'de ve ~106 token/sn hızla cevap vermiştir (`docs/model-karsilastirma.md`); GPU'suz makinelerde süreler belirgin şekilde uzar. Ölçümler model belleğe yüklendikten sonra (ısınmış durumda) yapılır.
 
 ### 5.1 Performans ve yanıt süresi
 
@@ -413,8 +417,8 @@ Her gereksinim şu biçimde verilmiştir: **kod – başlık**, öncelik, ilgili
 | Kod | Gereksinim | Doğrulama yöntemi | Öncelik |
 |---|---|---|---|
 | NFR-9 | Kurulum tamamlandıktan sonra uygulama **internet bağlantısı olmadan** tüm özellikleriyle (sohbet, kayıt, dışa aktarma, RAG) çalışmalıdır. | Wi-Fi/ağ kapatılarak tüm UC'ler tekrar çalıştırılır. | Must |
-| NFR-10 | Kullanıcı mesajları, yanıtlar, yüklenen PDF'ler ve embedding'ler hiçbir dış sunucuya gönderilmemelidir. Tüm LLM ve embedding çağrıları yalnızca `localhost` üzerindeki Ollama'ya yapılır. | Kod incelemesi + çalışma sırasında ağ trafiği izlenir (ör. işletim sistemi ağ monitörü). | Must |
-| NFR-11 | Üçüncü parti kütüphanelerin telemetrisi kapatılmalıdır: Streamlit için `.streamlit/config.toml` içinde `[browser] gatherUsageStats = false`, ChromaDB için `anonymized_telemetry=False`. | Yapılandırma dosyaları kod incelemesinde kontrol edilir. | Must |
+| NFR-10 | Kullanıcı mesajları, yanıtlar, yüklenen PDF'ler ve embedding'ler hiçbir dış sunucuya gönderilmemelidir. Tüm LLM ve embedding çağrıları yalnızca `localhost` üzerindeki Ollama'ya yapılır. | Kod incelemesi: tüm ağ çağrılarının yalnızca `localhost`'a yapıldığı kontrol edilir; ayrıca NFR-9'daki çevrimdışı test. Ağ trafiği izleme (ör. işletim sistemi ağ monitörü) zaman kalırsa yapılacak ek kontroldür. | Must |
+| NFR-11 | Üçüncü parti kütüphanelerin telemetrisi kapatılmalıdır: Streamlit için `.streamlit/config.toml` içinde `[browser] gatherUsageStats = false`, ChromaDB için `anonymized_telemetry=False`. | Yapılandırma dosyaları kod incelemesinde kontrol edilir. *Not: 30.11.2026 itibarıyla repoda `.streamlit/config.toml` yoktur; #7 veya ayrı bir issue ile eklenecektir.* | Must |
 | NFR-12 | Ücretli API anahtarı, hesap veya bulut servisi gerekmemelidir. | Kurulum adımları gözden geçirilir. | Must |
 | NFR-13 | Veritabanı, vektör deposu, yüklenen dosyalar ve loglar yalnızca proje klasöründe tutulmalı ve `.gitignore` ile repoya eklenmesi engellenmelidir. | `.gitignore` ve `git status` kontrolü. | Must |
 | NFR-14 | Streamlit sunucusu varsayılan olarak yalnızca yerel makineden erişilebilir şekilde (`server.address = "localhost"`) çalışmalıdır. | Aynı ağdaki başka cihazdan erişim denenir; erişilememelidir. | Should |
@@ -447,7 +451,7 @@ Her gereksinim şu biçimde verilmiştir: **kod – başlık**, öncelik, ilgili
 | NFR-26 | Kod katmanlı olmalıdır: arayüz (`app.py`), LLM erişimi (`llm_client`), veri erişimi (`chat_store`), RAG (`rag`) ve ayarlar (`config`) ayrı modüllerde bulunmalıdır. Arayüz katmanı Ollama veya SQLite'a doğrudan erişmemelidir. | Kod incelemesi (#7). | Must |
 | NFR-27 | Varsayılan model, Ollama adresi, dosya yolları, boyut sınırları ve RAG parametreleri tek bir `config` modülünde tutulmalıdır. | Kodda sabit (hard-coded) değer aranır. | Must |
 | NFR-28 | `llm_client`, `chat_store` ve `rag` modüllerinin çekirdek fonksiyonları birim testlerle kapsanmalı; testler Ollama çalışmadan da (mock ile) koşabilmelidir. | `pytest` raporu (#13). | Must |
-| NFR-29 | Uygulama Windows 10/11, macOS 13+ ve güncel bir Linux dağıtımında Python 3.10+ ile çalışmalıdır. | En az iki farklı işletim sisteminde kurulum denemesi. | Should |
+| NFR-29 | Uygulama Windows 10/11, macOS 13+ ve güncel bir Linux dağıtımında Python 3.10+ ile çalışmalıdır. | En az iki farklı işletim sisteminde kurulum denemesi (ekipte Windows 11 ve macOS mevcut). | Should |
 | NFR-30 | Tüm Python bağımlılıkları sürüm alt sınırlarıyla `requirements.txt` dosyasında listelenmelidir. | Temiz bir `venv`'de `pip install -r requirements.txt` sorunsuz çalışır. | Must |
 
 ### 5.6 Cevap kalitesi
