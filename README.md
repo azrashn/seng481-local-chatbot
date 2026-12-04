@@ -46,6 +46,7 @@ Açık kaynak bir büyük dil modelini (LLM) **tamamen kendi bilgisayarımızda*
 - [x] Sohbet geçmişi (bağlamı hatırlama)
 - [x] Cevabın akarak gelmesi (streaming)
 - [x] Model seçimi ve düzenlenebilir sistem promptu
+- [x] Sohbeti `.txt` / `.md` olarak indirme, her cevapta yanıt süresi ve model bilgisi
 - [ ] Sohbetleri kaydetme (SQLite)
 - [ ] PDF yükleyip belgeye göre soru sorma (RAG)
 - [x] Model karşılaştırma raporu
