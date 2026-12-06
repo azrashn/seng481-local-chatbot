@@ -7,31 +7,23 @@
     4. streamlit run app.py
 """
 
-import ollama
 import streamlit as st
 
 from prompts import DEFAULT_PERSONA, PERSONAS
+from src.chat_store import ChatStore
+from src.config import DEFAULT_MODEL, PAGE_ICON, PAGE_TITLE
+from src.llm_client import list_local_models, stream_chat
 
-# Model karşılaştırmasına göre seçilen varsayılan model (bkz. docs/model-karsilastirma.md)
-DEFAULT_MODEL = "gemma3:4b"
-
-
-def get_local_models() -> list[str]:
-    """Bilgisayarda yüklü Ollama modellerini listeler."""
-    try:
-        response = ollama.list()
-        return [m.model for m in response.models]
-    except Exception:
-        return []
-
-
-st.set_page_config(page_title="Yerel Chatbot", page_icon="💬")
+st.set_page_config(page_title=PAGE_TITLE, page_icon=PAGE_ICON)
 st.title("💬 Yerel LLM Chatbot")
 
 # --- Kenar çubuğu: ayarlar ---
+if "store" not in st.session_state:
+    st.session_state.store = ChatStore()
+
 with st.sidebar:
     st.header("Ayarlar")
-    models = get_local_models()
+    models = list_local_models()
     if not models:
         st.error(
             "Ollama'ya bağlanılamadı veya yüklü model yok.\n\n"
@@ -53,30 +45,23 @@ with st.sidebar:
     )
 
     if st.button("Sohbeti temizle"):
-        st.session_state.messages = []
+        st.session_state.store.clear()
         st.rerun()
 
 # --- Sohbet geçmişi ---
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+store: ChatStore = st.session_state.store
 
-for msg in st.session_state.messages:
+for msg in store.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
 # --- Yeni mesaj ---
 if prompt := st.chat_input("Mesajınızı yazın..."):
-    st.session_state.messages.append({"role": "user", "content": prompt})
+    store.add_message("user", prompt)
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    full_history = [{"role": "system", "content": system_prompt}] + st.session_state.messages
-
     with st.chat_message("assistant"):
-        def stream():
-            for chunk in ollama.chat(model=model, messages=full_history, stream=True):
-                yield chunk["message"]["content"]
+        answer = st.write_stream(stream_chat(model, system_prompt, store.messages))
 
-        answer = st.write_stream(stream())
-
-    st.session_state.messages.append({"role": "assistant", "content": answer})
+    store.add_message("assistant", answer)
