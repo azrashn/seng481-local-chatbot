@@ -7,11 +7,14 @@
     4. streamlit run app.py
 """
 
+import time
+from datetime import datetime
 from itertools import chain
 
 import ollama
 import streamlit as st
 
+from export import EXPORT_FORMATS, export_chat, format_response_info
 from prompts import DEFAULT_PERSONA, PERSONAS
 
 # Model karşılaştırmasına göre seçilen varsayılan model (bkz. docs/model-karsilastirma.md)
@@ -80,6 +83,8 @@ if "messages" not in st.session_state:
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
+        if "model" in msg:
+            st.caption(format_response_info(msg))
 
 # --- Yeni mesaj ---
 if prompt := st.chat_input("Mesajınızı yazın..."):
@@ -87,10 +92,16 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    full_history = [{"role": "system", "content": system_prompt}] + st.session_state.messages
+    # Ollama'ya yalnızca rol ve içerik gider; yanıt bilgileri arayüze aittir
+    full_history = [{"role": "system", "content": system_prompt}] + [
+        {"role": m["role"], "content": m["content"]} for m in st.session_state.messages
+    ]
 
     with st.chat_message("assistant"):
+        timing = {}
+
         def stream():
+            start = time.perf_counter()
             for chunk in ollama.chat(
                 model=model,
                 messages=full_history,
@@ -98,6 +109,7 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
                 options={"temperature": temperature},
             ):
                 yield chunk["message"]["content"]
+            timing["duration"] = time.perf_counter() - start
 
         tokens = stream()
         # İlk parça gelene kadar (model yüklenirken uzun sürebilir) gösterge döner
@@ -105,5 +117,23 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
             first_token = next(tokens, "")
 
         answer = st.write_stream(chain([first_token], tokens))
+        reply = {"role": "assistant", "content": answer, "model": model, **timing}
+        st.caption(format_response_info(reply))
 
-    st.session_state.messages.append({"role": "assistant", "content": answer})
+    st.session_state.messages.append(reply)
+
+# --- Dışa aktarma ---
+# En sonda çizilir ki indirilen dosya son cevabı da içersin
+with st.sidebar:
+    st.divider()
+    st.subheader("Sohbeti dışa aktar")
+    fmt = st.radio(
+        "Dosya biçimi", list(EXPORT_FORMATS), format_func=lambda f: f".{f}", horizontal=True
+    )
+    st.download_button(
+        "Sohbeti indir",
+        data=export_chat(st.session_state.messages, fmt),
+        file_name=f"sohbet_{datetime.now():%Y%m%d_%H%M%S}.{fmt}",
+        mime=EXPORT_FORMATS[fmt],
+        disabled=not st.session_state.messages,
+    )
