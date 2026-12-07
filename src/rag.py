@@ -39,12 +39,21 @@ TOP_K = 4
 MAX_PDF_MB = 20
 EMBED_BATCH_SIZE = 32
 
+# Cümle sonu: nokta/ünlem/soru + boşluk. Rakamdan sonraki nokta sayılmaz, çünkü
+# Türkçede sıra sayıları noktayla yazılır ("3. madde", "2. sayfa").
+SENTENCE_END = r"(?<!\d)[.!?…]\s+"
+
 # nomic-embed-text, belge ve soru metinlerinin önüne görev öneki konmasını
 # bekler; bu önekler arama kalitesini belirgin şekilde artırır.
 DOC_PREFIX = "search_document: "
 QUERY_PREFIX = "search_query: "
 
 NOT_FOUND_ANSWER = "Bu bilgi yüklenen belgede bulunamadı."
+
+# Belgeye dayalı cevaplarda rastgelelik istenmez: aynı soru her seferinde aynı
+# cevabı almalı. Varsayılan temperature ile model bazen bilgi parçada olduğu
+# hâlde "bulunamadı" diyebiliyor (Mac'te gözlendi, PR #24).
+RAG_TEMPERATURE = 0.0
 
 # Embedding fonksiyonu: metin listesi -> vektör listesi (aynı sırada).
 Embedder = Callable[[list[str]], list[list[float]]]
@@ -188,11 +197,28 @@ def _cut_point(text: str, start: int, limit: int) -> int:
         return len(text)
     window = text[start:limit]
     min_len = (limit - start) // 2  # parçalar çok kısalmasın
-    for pattern in (r"[.!?…]\s", r"\s"):
+    for pattern in (SENTENCE_END, r"\s"):
         ends = [m.end() for m in re.finditer(pattern, window) if m.end() >= min_len]
         if ends:
             return start + ends[-1]
     return limit  # boşluksuz çok uzun metin: sert kes
+
+
+def _next_start(text: str, start: int, end: int, overlap: int) -> int:
+    """Bir sonraki parçanın başlangıcı: bitişten en fazla `overlap` geri.
+
+    Mümkünse bir cümle başında, değilse bir kelime başında başlar; böylece
+    önceki parçanın sonundaki cümle bir sonraki parçada bütün olarak yer alır.
+    """
+    if not overlap:
+        return end
+    lower = max(end - overlap, start + 1)
+    for m in re.finditer(SENTENCE_END, text[lower:end]):
+        if lower + m.end() < end:
+            return lower + m.end()
+        break
+    space = text.find(" ", lower, end)
+    return space + 1 if space != -1 else lower
 
 
 def split_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
@@ -218,14 +244,7 @@ def split_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) 
             pieces.append(piece)
         if end >= len(text):
             break
-        # Örtüşme: bir sonraki parça, bitişten `overlap` geri, bir kelime başında başlar.
-        next_start = max(end - overlap, start + 1)
-        space = text.find(" ", next_start, end)
-        if overlap and space != -1:
-            next_start = space + 1
-        elif not overlap:
-            next_start = end
-        start = next_start
+        start = _next_start(text, start, end, overlap)
     return pieces
 
 
@@ -491,13 +510,29 @@ def build_rag_prompt(question: str, sources: Sequence[Source], max_chars: int = 
         context = "\n\n".join(blocks)
 
     return (
-        "Aşağıdaki soruyu YALNIZCA verilen belge parçalarına dayanarak Türkçe cevapla.\n"
-        f"- Cevap parçalarda yoksa yalnızca şunu yaz: \"{NOT_FOUND_ANSWER}\" "
-        "Tahmin yürütme, bilgi uydurma.\n"
-        "- Kullandığın parçaları cevabın sonunda (Kaynak 1, Kaynak 2 gibi) belirt.\n\n"
+        "Aşağıdaki soruyu yalnızca verilen belge parçalarını kullanarak Türkçe cevapla.\n"
+        "- Önce bütün parçaları dikkatle oku; cevap herhangi birinde geçiyorsa kısa ve "
+        "net yaz, sonunda kullandığın parçayı (Kaynak 2 gibi) belirt.\n"
+        f"- Cevap parçaların hiçbirinde yoksa yalnızca şunu yaz: \"{NOT_FOUND_ANSWER}\" "
+        "Tahmin yürütme, bilgi uydurma.\n\n"
         f"### Belge parçaları\n{context}\n\n"
         f"### Soru\n{question.strip()}"
     )
+
+
+def cited_sources(answer: str, sources: Sequence[Source]) -> list[Source]:
+    """Cevapta adı geçen kaynakları ("Kaynak 3") döndürür (FR-23).
+
+    Model hiçbir kaynağa atıf yapmadıysa: cevap "bulunamadı" ise boş liste,
+    değilse güvenli tarafta kalmak için bütün kaynaklar döner.
+    """
+    numbers = {int(n) for n in re.findall(r"Kaynak\s*(\d+)", answer)}
+    cited = [s for i, s in enumerate(sources, start=1) if i in numbers]
+    if cited:
+        return cited
+    if NOT_FOUND_ANSWER.rstrip(".").lower() in answer.lower():
+        return []
+    return list(sources)
 
 
 def format_sources(sources: Sequence[Source]) -> str:
@@ -567,10 +602,14 @@ def _main(argv: list[str] | None = None) -> int:
                 model=args.model,
                 messages=[{"role": "user", "content": build_rag_prompt(args.soru, sources)}],
                 stream=True,
+                options={"temperature": RAG_TEMPERATURE},
             )
+            answer = ""
             for part in stream:
+                answer += part["message"]["content"]
                 print(part["message"]["content"], end="", flush=True)
-            print("\n\n=== Kaynaklar ===\n" + (format_sources(sources) or "-"))
+            used = cited_sources(answer, sources)
+            print("\n\n=== Kaynaklar ===\n" + (format_sources(used) or "-"))
     except RagError as exc:
         print(f"Hata: {exc}", file=sys.stderr)
         return 1

@@ -34,6 +34,7 @@ from src.rag import (
     Source,
     build_rag_prompt,
     chunk_pages,
+    cited_sources,
     clean_text,
     document_id,
     extract_pages,
@@ -266,6 +267,19 @@ def test_split_text_overlap_repeats_end_of_previous_piece():
         assert first_word in prev[-60:]
 
 
+def test_split_text_does_not_end_sentences_at_ordinal_numbers():
+    pieces = split_text(LONG_TEXT, 200, 0)
+    assert not any(re.search(r"\d\.$", p) for p in pieces)  # "Bu 3." gibi bitmez
+
+
+def test_split_text_overlap_starts_at_sentence_start():
+    pieces = split_text(LONG_TEXT, 200, 80)
+    assert all(p.startswith("Bu ") for p in pieces)  # her parça tam bir cümleyle başlar
+    for prev, nxt in zip(pieces, pieces[1:]):
+        first_sentence = re.split(r"(?<!\d)\. ", nxt)[0] + "."
+        assert prev.endswith(first_sentence)  # önceki parçanın son cümlesi tekrarlanır
+
+
 def test_split_text_hard_cuts_text_without_spaces():
     pieces = split_text("a" * 250, 100, 10)
     assert all(len(p) <= 100 for p in pieces)
@@ -430,6 +444,15 @@ def test_build_rag_prompt_drops_least_relevant_sources_when_too_long():
     assert "[Kaynak 3" not in prompt
     # Tek parça bile sınırı aşsa en ilgili parça her zaman gönderilir
     assert "[Kaynak 1" in build_rag_prompt("soru", long_sources, max_chars=10)
+
+
+def test_cited_sources_keeps_only_sources_named_in_answer():
+    three = SOURCES + [Source("d1", "kutuphane.pdf", 3, "...", 0.5)]
+    assert cited_sources("2 TL (Kaynak 1)", three) == [three[0]]
+    assert cited_sources("Kaynak 1 ve Kaynak3'e göre", three) == [three[0], three[2]]
+    assert cited_sources("Kaynak 9", three) == three  # geçersiz numara: hepsi
+    assert cited_sources("Cumartesi 18:00'e kadar açık.", three) == three  # atıf yok: hepsi
+    assert cited_sources(NOT_FOUND_ANSWER, three) == []
 
 
 def test_format_sources_groups_pages_by_document():
