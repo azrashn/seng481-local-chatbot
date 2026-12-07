@@ -1,2 +1,5 @@
 streamlit>=1.40
 ollama>=0.4
+# PDF soru-cevap / RAG (#12); [crypto]: izin kısıtlı (şifreli) PDF'leri okumak için
+pypdf[crypto]>=4.0
+chromadb>=0.5

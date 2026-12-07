@@ -28,6 +28,13 @@ Açık kaynak bir büyük dil modelini (LLM) **tamamen kendi bilgisayarımızda*
    Uygulama yüklüyse bu modeli otomatik seçer. Daha güçlü bilgisayarlarda (en az 16 GB RAM
    veya 8 GB ekran kartı) `qwen3:8b` de kullanılabilir; biraz daha iyi ama yaklaşık 6 kat yavaş.
    `llama3.2:3b` Türkçede zayıf kaldığı için önerilmez. Ayrıntılar: [docs/model-karsilastirma.md](docs/model-karsilastirma.md)
+
+   PDF soru-cevap (RAG) için embedding modelini de indirin (~270 MB):
+   ```bash
+   ollama pull nomic-embed-text
+   ```
+   Arayüze bağlanmadan önce komut satırından denemek için:
+   `python -m src.rag belge.pdf "Belgede ne anlatılıyor?"`
 3. **Python bağımlılıklarını kurun** (Python 3.10+):
    ```bash
    python -m venv .venv
