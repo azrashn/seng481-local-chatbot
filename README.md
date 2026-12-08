@@ -18,6 +18,17 @@ Açık kaynak bir büyük dil modelini (LLM) **tamamen kendi bilgisayarımızda*
                          sohbet geçmişi, prompt        localhost:11434
 ```
 
+## Proje yapısı
+
+```
+app.py              # sadece arayüz (Streamlit)
+prompts.py          # sistem promptları ve personalar
+export.py           # sohbeti .md/.txt olarak dışa aktarma
+src/config.py       # varsayılan model ve sabitler
+src/llm_client.py   # Ollama çağrıları (model listesi, akışlı sohbet)
+src/chat_store.py   # sohbet geçmişi
+```
+
 ## Kurulum
 
 1. **Ollama'yı kurun:** https://ollama.com/download

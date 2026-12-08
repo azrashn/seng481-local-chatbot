@@ -11,38 +11,26 @@ import time
 from datetime import datetime
 from itertools import chain
 
-import ollama
 import streamlit as st
 
 from export import EXPORT_FORMATS, export_chat, format_response_info
 from prompts import DEFAULT_PERSONA, PERSONAS
-
-# Model karşılaştırmasına göre seçilen varsayılan model (bkz. docs/model-karsilastirma.md)
-DEFAULT_MODEL = "gemma3:4b"
-DEFAULT_TEMPERATURE = 0.7
-
-# Renk teması .streamlit/config.toml dosyasındadır
-APP_TITLE = "Yerel LLM Chatbot"
-APP_ICON = "🤖"
-
-
-def get_local_models() -> list[str]:
-    """Bilgisayarda yüklü Ollama modellerini listeler."""
-    try:
-        response = ollama.list()
-        return [m.model for m in response.models]
-    except Exception:
-        return []
-
+from src.chat_store import ChatStore
+from src.config import APP_ICON, APP_TITLE, DEFAULT_MODEL, DEFAULT_TEMPERATURE
+from src.llm_client import list_local_models, stream_chat
 
 st.set_page_config(page_title=APP_TITLE, page_icon=APP_ICON)
 st.title(f"{APP_ICON} {APP_TITLE}")
 st.caption("Model tamamen kendi bilgisayarınızda çalışır; verileriniz dışarı çıkmaz.")
 
+if "store" not in st.session_state:
+    st.session_state.store = ChatStore()
+store: ChatStore = st.session_state.store
+
 # --- Kenar çubuğu: ayarlar ---
 with st.sidebar:
     st.header("⚙️ Ayarlar")
-    models = get_local_models()
+    models = list_local_models()
     if not models:
         st.error(
             "Ollama'ya bağlanılamadı veya yüklü model yok.\n\n"
@@ -73,14 +61,11 @@ with st.sidebar:
     )
 
     if st.button("🗑️ Sohbeti temizle"):
-        st.session_state.messages = []
+        store.clear()
         st.rerun()
 
 # --- Sohbet geçmişi ---
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-for msg in st.session_state.messages:
+for msg in store.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
         if "model" in msg:
@@ -88,27 +73,16 @@ for msg in st.session_state.messages:
 
 # --- Yeni mesaj ---
 if prompt := st.chat_input("Mesajınızı yazın..."):
-    st.session_state.messages.append({"role": "user", "content": prompt})
+    store.add_message("user", prompt)
     with st.chat_message("user"):
         st.markdown(prompt)
-
-    # Ollama'ya yalnızca rol ve içerik gider; yanıt bilgileri arayüze aittir
-    full_history = [{"role": "system", "content": system_prompt}] + [
-        {"role": m["role"], "content": m["content"]} for m in st.session_state.messages
-    ]
 
     with st.chat_message("assistant"):
         timing = {}
 
         def stream():
             start = time.perf_counter()
-            for chunk in ollama.chat(
-                model=model,
-                messages=full_history,
-                stream=True,
-                options={"temperature": temperature},
-            ):
-                yield chunk["message"]["content"]
+            yield from stream_chat(model, system_prompt, store.messages, temperature)
             timing["duration"] = time.perf_counter() - start
 
         tokens = stream()
@@ -117,10 +91,8 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
             first_token = next(tokens, "")
 
         answer = st.write_stream(chain([first_token], tokens))
-        reply = {"role": "assistant", "content": answer, "model": model, **timing}
+        reply = store.add_message("assistant", answer, model=model, **timing)
         st.caption(format_response_info(reply))
-
-    st.session_state.messages.append(reply)
 
 # --- Dışa aktarma ---
 # En sonda çizilir ki indirilen dosya son cevabı da içersin
@@ -132,8 +104,8 @@ with st.sidebar:
     )
     st.download_button(
         "Sohbeti indir",
-        data=export_chat(st.session_state.messages, fmt),
+        data=export_chat(store.messages, fmt),
         file_name=f"sohbet_{datetime.now():%Y%m%d_%H%M%S}.{fmt}",
         mime=EXPORT_FORMATS[fmt],
-        disabled=not st.session_state.messages,
+        disabled=not store.messages,
     )
