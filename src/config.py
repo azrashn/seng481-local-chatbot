@@ -8,6 +8,12 @@ katmanlar buradan okur. Sistem promptları için bkz. prompts.py.
 DEFAULT_MODEL = "gemma3:4b"
 DEFAULT_TEMPERATURE = 0.7
 
+# Bağlam penceresi (Issue #9): modele gönderilen geçmiş bu bütçeye sığacak şekilde
+# kırpılır. Ollama'nın varsayılan pencere boyutu; daha büyük bir modelle
+# çalışırken buradan artırılabilir.
+CONTEXT_TOKENS = 4096
+REPLY_RESERVE_TOKENS = 512  # cevaba ayrılan pay
+
 # Sohbetlerin kaydedildiği SQLite dosyası (*.db .gitignore'da)
 DB_PATH = "data/chats.db"
 

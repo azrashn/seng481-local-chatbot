@@ -9,6 +9,8 @@ Bu modül Streamlit ve Ollama'ya bağımlı değildir, bu yüzden Ollama çalı�
 test edilebilir.
 """
 
+from src.config import CONTEXT_TOKENS, REPLY_RESERVE_TOKENS
+
 # Token sayısı Ollama'dan alınamadan önce tahmin edilir. Türkçe ekler nedeniyle
 # kelimeler çok parçaya bölünür; tek token yaklaşık 3 karakterdir. İngilizce için
 # bu oran ~4'tür, yani tahmin güvenli tarafta (biraz fazla) kalır.
@@ -17,10 +19,9 @@ CHARS_PER_TOKEN = 3
 # Her mesajın rol ve biçim bilgisi için eklenen sabit token payı.
 MESSAGE_OVERHEAD_TOKENS = 4
 
-# Ollama'nın varsayılan bağlam penceresi (num_ctx) ve cevaba ayrılan pay.
-# Bu değerler #7'deki config modülüne taşınmalıdır.
-DEFAULT_CONTEXT_TOKENS = 4096
-DEFAULT_REPLY_RESERVE_TOKENS = 512
+# Bağlam penceresi ve cevaba ayrılan pay src/config.py'dedir.
+DEFAULT_CONTEXT_TOKENS = CONTEXT_TOKENS
+DEFAULT_REPLY_RESERVE_TOKENS = REPLY_RESERVE_TOKENS
 
 # Kırpma yapıldığında kullanıcıya gösterilecek bilgi notu (KK-13.3).
 TRIM_NOTICE = "Sohbet uzun olduğu için en eski mesajlar modele gönderilmedi."

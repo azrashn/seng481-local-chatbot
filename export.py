@@ -11,7 +11,11 @@ EXPORT_FORMATS = {"md": "text/markdown", "txt": "text/plain", "json": "applicati
 
 def format_response_info(msg: dict) -> str:
     """Asistan cevabının model ve süre bilgisini tek satırda döndürür."""
-    return f"Model: {msg['model']} · Yanıt süresi: {msg['duration']:.1f} sn"
+    info = f"Model: {msg['model']}"
+    # Süre eksik olabilir (ör. eski kayıtlar); bu durumda yalnızca model gösterilir
+    if msg.get("duration") is not None:
+        info += f" · Yanıt süresi: {msg['duration']:.1f} sn"
+    return info
 
 
 def export_json(messages: list[dict]) -> str:
@@ -22,7 +26,8 @@ def export_json(messages: list[dict]) -> str:
         item = {"role": msg["role"], "content": msg["content"]}
         if "model" in msg:
             item["model"] = msg["model"]
-            item["duration_seconds"] = round(msg["duration"], 3)
+            if msg.get("duration") is not None:
+                item["duration_seconds"] = round(msg["duration"], 3)
         items.append(item)
     data = {
         "exported_at": datetime.now().astimezone().isoformat(timespec="seconds"),

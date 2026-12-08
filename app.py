@@ -17,7 +17,9 @@ from export import EXPORT_FORMATS, export_chat, format_response_info
 from prompts import DEFAULT_PERSONA, PERSONAS
 from src.chat_store import ChatStore
 from src.config import APP_ICON, APP_TITLE, DB_PATH, DEFAULT_MODEL, DEFAULT_TEMPERATURE
-from src.llm_client import list_local_models, stream_chat
+from src.context import TRIM_NOTICE, trim_history
+from src.errors import user_message
+from src.llm_client import list_models_or_error, stream_chat
 
 import rag_panel
 from src.config import RAG_TEMPERATURE
@@ -57,13 +59,9 @@ with st.sidebar:
 # --- Kenar çubuğu: ayarlar ---
 with st.sidebar:
     st.header("⚙️ Ayarlar")
-    models = list_local_models()
+    models, models_error = list_models_or_error()
     if not models:
-        st.error(
-            "Ollama'ya bağlanılamadı veya yüklü model yok.\n\n"
-            "Ollama'nın çalıştığından emin olun ve örneğin "
-            f"`ollama pull {DEFAULT_MODEL}` komutunu çalıştırın."
-        )
+        st.error(models_error)
         st.stop()
 
     # Varsayılan model yüklüyse onu seç, değilse listedeki ilk modeli
@@ -115,26 +113,49 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
     sources, model_messages = rag_panel.prepare(doc_ids, store.messages)
     chat_temperature = temperature if sources is None else RAG_TEMPERATURE
 
+    # Uzun sohbetlerde en eski mesajlar modele gönderilmez; kayıtlı geçmiş değişmez (#9)
+    model_messages, was_trimmed = trim_history(model_messages, system_prompt)
+
     with st.chat_message("assistant"):
+        if was_trimmed:
+            st.caption(TRIM_NOTICE)
         timing = {}
+        partial: list[str] = []  # hata olursa yarım kalan cevap
+        start = time.perf_counter()
 
         def stream():
-            start = time.perf_counter()
-            yield from stream_chat(model, system_prompt, model_messages, chat_temperature)
+            for piece in stream_chat(model, system_prompt, model_messages, chat_temperature):
+                partial.append(piece)
+                yield piece
             timing["duration"] = time.perf_counter() - start
 
-        tokens = stream()
-        # İlk parça gelene kadar (model yüklenirken uzun sürebilir) gösterge döner
-        with st.spinner("Düşünüyor..."):
-            first_token = next(tokens, "")
+        try:
+            tokens = stream()
+            # İlk parça gelene kadar (model yüklenirken uzun sürebilir) gösterge döner
+            with st.spinner("Düşünüyor..."):
+                first_token = next(tokens, "")
 
-        answer = st.write_stream(chain([first_token], tokens))
-        answer = rag_panel.show_sources(answer, sources)
-        reply = store.add_message("assistant", answer, model=model, **timing)
-        st.caption(format_response_info(reply))
+            answer = st.write_stream(chain([first_token], tokens))
+        except Exception as exc:
+            answer = None
+            # Ollama kapalı, model yok, bellek yetersiz vb.: traceback yerine çözüm önerisi
+            st.error(user_message(exc, model))
+            if "".join(partial).strip():
+                store.add_message(
+                    "assistant",
+                    "".join(partial) + "\n\n⚠️ _Cevap yarıda kesildi._",
+                    model=model,
+                    duration=time.perf_counter() - start,
+                )
 
-    if is_new_chat:
+        if answer is not None:
+            answer = rag_panel.show_sources(answer, sources)
+            reply = store.add_message("assistant", answer, model=model, **timing)
+            st.caption(format_response_info(reply))
+
+    if is_new_chat and answer is not None:
         # Sohbet ilk mesajla kaydedilir; kenar çubuğu listesi yeni sohbeti göstersin
+        # (hata olduysa yeniden çizilmez, aksi hâlde hata mesajı silinirdi)
         st.rerun()
 
 # --- Dışa aktarma ---
