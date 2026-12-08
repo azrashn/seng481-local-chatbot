@@ -63,8 +63,10 @@ class ChatStore:
     def list_conversations(self) -> list[dict]:
         """Sohbetleri en son güncellenenden başlayarak listeler."""
         rows = self._db.execute(
-            "SELECT id, title, created_at, updated_at FROM conversations "
-            "ORDER BY updated_at DESC, id DESC"
+            "SELECT c.id, c.title, c.created_at, c.updated_at FROM conversations c "
+            # Son mesajın sırasına göre: zaman damgaları aynı milisaniyeye düşse bile kesin sıralama
+            "ORDER BY COALESCE((SELECT MAX(m.id) FROM messages m WHERE m.conversation_id = c.id), 0) DESC, "
+            "c.id DESC"
         ).fetchall()
         return [dict(r) for r in rows]
 

@@ -97,6 +97,7 @@ for msg in store.messages:
 
 # --- Yeni mesaj ---
 if prompt := st.chat_input("Mesajınızı yazın..."):
+    is_new_chat = store.current_id is None
     store.add_message("user", prompt)
     with st.chat_message("user"):
         st.markdown(prompt)
@@ -117,6 +118,10 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
         answer = st.write_stream(chain([first_token], tokens))
         reply = store.add_message("assistant", answer, model=model, **timing)
         st.caption(format_response_info(reply))
+
+    if is_new_chat:
+        # Sohbet ilk mesajla kaydedilir; kenar çubuğu listesi yeni sohbeti göstersin
+        st.rerun()
 
 # --- Dışa aktarma ---
 # En sonda çizilir ki indirilen dosya son cevabı da içersin
