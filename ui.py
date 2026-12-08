@@ -16,19 +16,21 @@ import streamlit as st
 CSS = """
 <style>
 :root {
-    --accent: #7C6CFF;
+    --accent: #D946EF;
     --accent-2: #22D3EE;
     --panel: rgba(255, 255, 255, 0.045);
     --line: rgba(255, 255, 255, 0.09);
-    --muted: #9AA3D4;
+    --muted: #BBAEE8;
 }
 
 /* Zemin: iki köşede yumuşak parıltı */
 [data-testid="stApp"] {
     background:
-        radial-gradient(1100px 520px at 78% -12%, rgba(124, 108, 255, 0.26), transparent 62%),
-        radial-gradient(800px 420px at 0% 0%, rgba(34, 211, 238, 0.11), transparent 58%),
-        #0B1020;
+        radial-gradient(900px 520px at 85% -8%, rgba(236, 72, 153, 0.32), transparent 62%),
+        radial-gradient(800px 460px at 5% 0%, rgba(34, 211, 238, 0.20), transparent 58%),
+        radial-gradient(900px 500px at 70% 105%, rgba(251, 146, 60, 0.16), transparent 60%),
+        radial-gradient(700px 400px at 20% 95%, rgba(139, 92, 246, 0.22), transparent 60%),
+        #0E0A1F;
 }
 [data-testid="stHeader"] { background: transparent; }
 .block-container, [data-testid="stBottomBlockContainer"] { max-width: 780px; }
@@ -39,12 +41,12 @@ CSS = """
 .app-logo {
     width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center;
     font-size: 1.7rem; flex: none;
-    background: linear-gradient(135deg, #6D5EF6 0%, #A855F7 55%, #22D3EE 130%);
-    box-shadow: 0 10px 28px rgba(124, 108, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    background: linear-gradient(135deg, #F472B6 0%, #A855F7 50%, #22D3EE 110%);
+    box-shadow: 0 10px 28px rgba(236, 72, 153, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .app-title {
     font-size: 1.75rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
-    background: linear-gradient(90deg, #FFFFFF 0%, #C7D2FE 55%, #67E8F9 100%);
+    background: linear-gradient(90deg, #FFFFFF 0%, #FBCFE8 50%, #67E8F9 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .app-sub { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
@@ -53,14 +55,14 @@ CSS = """
 [data-testid="stChatMessage"] { border-radius: 20px; padding: 0.9rem 1.15rem; margin-bottom: 0.75rem; }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
     flex-direction: row-reverse; margin-left: auto; width: fit-content; max-width: 84%;
-    background: linear-gradient(135deg, #5B4FE9 0%, #8B5CF6 100%);
+    background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%);
     border-radius: 20px 20px 5px 20px;
-    box-shadow: 0 10px 26px rgba(91, 79, 233, 0.38);
+    box-shadow: 0 10px 28px rgba(236, 72, 153, 0.38);
 }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) * { color: #FFFFFF; }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
     background: var(--panel); border: 1px solid var(--line);
-    border-left: 3px solid var(--accent);
+    border-left: 3px solid #F472B6;
     border-radius: 5px 20px 20px 20px;
     backdrop-filter: blur(8px);
 }
@@ -72,17 +74,17 @@ CSS = """
 /* Mesaj kutusu */
 [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"] { background: transparent; }
 [data-testid="stChatInput"] {
-    border-radius: 20px; background: #121936;
-    border: 1px solid rgba(124, 108, 255, 0.38);
+    border-radius: 20px; background: #1A1236;
+    border: 1px solid rgba(236, 72, 153, 0.45);
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
 }
 [data-testid="stChatInput"]:focus-within {
-    border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.28), 0 14px 40px rgba(0, 0, 0, 0.45);
+    border-color: #F472B6; box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.30), 0 14px 40px rgba(0, 0, 0, 0.45);
 }
 
 /* Kenar çubuğu */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #0F1533 0%, #0B1020 100%);
+    background: linear-gradient(180deg, #1D1340 0%, #0E0A1F 100%);
     border-right: 1px solid var(--line);
 }
 [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {
@@ -102,11 +104,11 @@ CSS = """
     transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .stButton > button:hover, .stDownloadButton > button:hover {
-    border-color: var(--accent); box-shadow: 0 8px 22px rgba(124, 108, 255, 0.25);
+    border-color: #F472B6; box-shadow: 0 8px 22px rgba(236, 72, 153, 0.30);
 }
 .stButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #6D5EF6, #8B5CF6); border: none; color: #fff;
-    box-shadow: 0 8px 20px rgba(109, 94, 246, 0.35);
+    background: linear-gradient(135deg, #EC4899, #8B5CF6); border: none; color: #fff;
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
 }
 
 /* Karşılama ekranı */
@@ -114,7 +116,7 @@ CSS = """
 .welcome h2 {
     font-size: 2.7rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
     margin: 0 0 0.6rem; padding: 0;
-    background: linear-gradient(90deg, #FFFFFF 10%, #A5B4FC 50%, #67E8F9 95%);
+    background: linear-gradient(90deg, #F9A8D4 0%, #C4B5FD 50%, #67E8F9 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .welcome p { color: var(--muted); font-size: 1.02rem; margin: 0; }
@@ -126,9 +128,11 @@ CSS = """
 }
 .feature .ico {
     width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 1.15rem;
-    background: linear-gradient(135deg, rgba(124, 108, 255, 0.35), rgba(34, 211, 238, 0.2));
+    background: linear-gradient(135deg, #EC4899, #8B5CF6);
     margin-bottom: 0.6rem;
 }
+.feature:nth-child(2) .ico { background: linear-gradient(135deg, #22D3EE, #3B82F6); }
+.feature:nth-child(3) .ico { background: linear-gradient(135deg, #FB923C, #F43F5E); }
 .feature b { display: block; font-size: 0.95rem; margin-bottom: 0.15rem; }
 .feature span { color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
 .suggest-label {
