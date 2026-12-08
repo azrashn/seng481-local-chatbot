@@ -1,10 +1,10 @@
 # Uygulamanın renk teması (Issue #10)
 [theme]
-base = "light"
-primaryColor = "#4F46E5"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#EEF2FF"
-textColor = "#1E1B4B"
+base = "dark"
+primaryColor = "#7C6CFF"
+backgroundColor = "#0B1020"
+secondaryBackgroundColor = "#121936"
+textColor = "#E6E8FF"
 font = "sans serif"
 
 # Sağ üstteki "Deploy" düğmesini gizler (uygulama yerelde çalışır)

@@ -52,7 +52,7 @@ with st.sidebar:
         ):
             store.open_conversation(conv["id"])
             st.rerun()
-        if delete_col.button(":material/delete:", key=f"delete_{conv['id']}", help="Sohbeti sil"):
+        if delete_col.button("×", key=f"delete_{conv['id']}", help="Sohbeti sil"):
             store.delete_conversation(conv["id"])
             st.rerun()
     st.divider()
