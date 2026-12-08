@@ -10,3 +10,7 @@ font = "sans serif"
 # Streamlit kullanım istatistiği (telemetri) gönderimini kapatır
 [browser]
 gatherUsageStats = false
+
+# Uygulama yalnızca bu bilgisayardan açılabilsin; aynı ağdaki başka cihazlar erişemesin (NFR-14)
+[server]
+address = "localhost"

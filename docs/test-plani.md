@@ -1,11 +1,11 @@
 # Test Planı (Issue #13)
 
 **Proje:** SENG 481 – P02 · Yerel LLM Chatbot
-**Hazırlayan:** Belis Özçelik · **Sürüm:** 0.2 (taslak) · **Tarih:** 08.12.2026
+**Hazırlayan:** Belis Özçelik · **Sürüm:** 0.3 · **Tarih:** 09.12.2026
 **Dayanak:** [Gereksinim analizi](gereksinimler.md) (FR/NFR/UC kodları bu dokümana göre)
 
-> Bu sürüm taslaktır. Otomatik testler ve manuel senaryolar eklendikçe güncellenir;
-> son hâli 9 Aralık kod dondurmasından sonra 10–11 Aralık'ta çalıştırılıp sonuçlarıyla tamamlanır.
+> Otomatik testler 9 Aralık kod dondurması sonrası `main` üzerinde çalıştırıldı (bölüm 4).
+> Manuel senaryolar ve performans ölçümleri 10–11 Aralık'ta iki ortamda tamamlanır.
 
 ---
 
@@ -38,6 +38,7 @@ Her iki ortamda: Ollama 0.40.x, `gemma3:4b`, `nomic-embed-text`, Python 3.12+.
 pip install -r requirements-dev.txt
 python -m pytest            # tüm testler
 python -m pytest -v tests/test_rag.py   # tek dosya, ayrıntılı
+python benchmarks/performans.py         # bölüm 6'daki performans ölçümleri (Ollama açık olmalı)
 ```
 
 Henüz `main`'de olmayan modüllerin testleri (`pytest.importorskip`) kendiliğinden
@@ -46,15 +47,21 @@ gerçek ChromaDB testi atlanır.
 
 ## 4. Otomatik test envanteri
 
-| Dosya | Modül | Kapsadığı gereksinimler | Test sayısı | Durum |
-|---|---|---|---|---|
-| `tests/test_export.py` | `export.py` | FR-18 (KK-18.1, 18.3), FR-19 | 12 | ✅ main'de geçiyor (JSON dahil) |
-| `tests/test_chat_store.py` | `src/chat_store.py` | FR-4, KK-2.3 | 7 | ✅ main'de geçiyor |
-| `tests/test_chat_store_sqlite.py` | `src/chat_store.py` (SQLite) | FR-7…FR-10 | — | PR #26 (Sıla) |
-| `tests/test_llm_client.py` | `src/llm_client.py` | FR-1, FR-4, FR-5, FR-11 | 9 | ✅ main'de geçiyor |
-| `tests/test_context.py` | `src/context.py` | FR-13 | — | PR #22 (Esma) |
-| `tests/test_errors.py` | `src/errors.py` | FR-14, FR-15, FR-17 | — | PR #22 (Esma) |
-| `tests/test_rag.py` | `src/rag.py` | FR-20…FR-24, NFR-11 | 51 | ✅ main'de; gerçek ChromaDB testi macOS ve Windows'ta geçti |
+**Sonuç (9 Aralık, `main` @ c6b0be6): 127 test · 126 geçti · 1 atlandı · 0 hata.**
+Atlanan test gerçek ChromaDB testidir ve yalnızca `chromadb` kurulu olmayan ortamda atlanır;
+O-1 ve O-2'de bu test de geçti (PR #24, #27 yorumları).
+
+| Dosya | Modül | Kapsadığı gereksinimler | Test | Yazan | Durum |
+|---|---|---|---|---|---|
+| `tests/test_chat_store.py` | `src/chat_store.py` | FR-4, KK-2.3 | 7 | Belis | ✅ |
+| `tests/test_chat_store_sqlite.py` | `src/chat_store.py` (SQLite) | FR-7, FR-8, FR-9, FR-10 | 14 | Sıla | ✅ |
+| `tests/test_context.py` | `src/context.py` | FR-13 | 12 | Esma | ✅ |
+| `tests/test_errors.py` | `src/errors.py` | FR-14, FR-15, FR-17 | 11 | Esma | ✅ |
+| `tests/test_export.py` | `export.py` | FR-18 (KK-18.1, 18.3), FR-19 | 12 | Belis | ✅ |
+| `tests/test_export_partial.py` | `export.py` | FR-17, FR-18 | 7 | Sıla | ✅ |
+| `tests/test_llm_client.py` | `src/llm_client.py` | FR-1, FR-4, FR-5, FR-11 | 9 | Belis | ✅ |
+| `tests/test_llm_client_models.py` | `src/llm_client.py` | FR-1, FR-16 | 4 | Sıla | ✅ |
+| `tests/test_rag.py` | `src/rag.py` | FR-20…FR-24, NFR-10, NFR-11 | 51 | Belis | ✅ (1'i ortama bağlı, yukarıya bkz.) |
 
 `test_chat_store.py` ve `test_llm_client.py`, PR #21 incelemesinde kararlaştırılan
 arayüzü kontrol eder: `ChatStore.add_message(role, content, **extra)` ve
@@ -83,7 +90,7 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 
 | Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
 |---|---|---|---|---|---|---|
-| TS-10 | Yanıt bilgisi | FR-19 | Bir soru sor | Cevabın altında "Model: … · Yanıt süresi: … sn" | ⏳ | ⏳ |
+| TS-10 | Yanıt bilgisi | FR-19 | Bir soru sor | Cevabın altında "Model: … · Yanıt süresi: … sn" | ⏳ | ✅ 8 Ara: "Model: gemma3:4b · Yanıt süresi: 14.8 sn" |
 | TS-11 | .md indirme | FR-18 | Türkçe karakterli sohbet → .md indir, aç | Roller, sıra, yanıt bilgisi doğru; ğ, ş, ı bozulmamış | ⏳ | ⏳ |
 | TS-12 | .txt / .json indirme | FR-18 | Aynı sohbeti .txt ve .json indir | .json geçerli (ör. bir JSON görüntüleyicide açılır), tarih içerir | ⏳ | ⏳ |
 | TS-13 | Boş sohbet | KK-18 | Mesaj yokken | İndirme düğmesi pasif | ⏳ | ⏳ |
@@ -110,8 +117,8 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 
 | Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
 |---|---|---|---|---|---|---|
-| TS-20 | PDF yükleme | FR-20, FR-21 | Örnek PDF'i yükle | İlerleme göstergesi; belge listede "3 sayfa" | ⏳ | ⏳ |
-| TS-21 | Belgeden cevap | KK-22.1, FR-23 | "Günlük gecikme bedeli ne kadar?" | "2 TL"; kaynak: sayfa 2 | ⏳ | ⏳ |
+| TS-20 | PDF yükleme | FR-20, FR-21 | Örnek PDF'i yükle | İlerleme göstergesi; belge listede "3 sayfa" | ⏳ | ✅ 8 Ara: "ornek-belge.pdf · 3 sayfa" |
+| TS-21 | Belgeden cevap | KK-22.1, FR-23 | "Günlük gecikme bedeli ne kadar?" | "2 TL"; kaynak: sayfa 2 | ⏳ | ✅ 8 Ara: "gün başına 2 TL", Kaynaklar: sayfa 2 |
 | TS-22 | Belgede olmayan bilgi | KK-22.2 | "Kütüphane müdürü kim?" | "Bu bilgi yüklenen belgede bulunamadı." | ⏳ | ⏳ |
 | TS-23 | Aynı PDF iki kez | KK-21.4 | Örnek PDF'i tekrar yükle | Yeniden işlenmez, "zaten yüklü" bilgisi | ⏳ | ⏳ |
 | TS-24 | Hatalı dosyalar | KK-20.1–20.3 | .docx, 25 MB PDF, taranmış PDF yükle | Her biri için açıklayıcı uyarı, çökme yok | ⏳ | ⏳ |
@@ -123,8 +130,9 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
 |---|---|---|---|---|---|---|
 | TS-27 | İnternetsiz kullanım | NFR-9 | Wi-Fi'yi kapat; TS-02, TS-11, TS-21'i tekrarla | Hepsi çalışır | ⏳ | ⏳ |
-| TS-28 | Telemetri kapalı | NFR-11 | `.streamlit/config.toml` ve `open_collection()` kontrolü | `gatherUsageStats = false`, `anonymized_telemetry=False` | ⏳ | ⏳ |
-| TS-29 | Yalnızca yerel istekler | NFR-10 | Kodda `ollama`/HTTP çağrılarını incele | Yalnızca `localhost:11434` | ⏳ | ⏳ |
+| TS-28 | Telemetri kapalı | NFR-11 | `.streamlit/config.toml` ve `open_collection()` kontrolü | `gatherUsageStats = false`, `anonymized_telemetry=False` | ✅ kod incelemesi (9 Ara), ortamdan bağımsız | ✅ |
+| TS-29 | Yalnızca yerel istekler | NFR-10 | Kodda `ollama`/HTTP çağrılarını incele | Yalnızca `localhost:11434` | ✅ kod incelemesi (9 Ara): dışarıya istek yalnızca `ollama` (localhost) ve yerel ChromaDB üzerinden; başka HTTP istemcisi yok | ✅ |
+| TS-30 | Ağdan erişim kapalı | NFR-14 | `streamlit run app.py` çıktısına bak | Yalnızca "Local URL" görünür, "Network URL" görünmez | ⏳ | ⏳ |
 
 ## 6. Performans ölçümleri (NFR-1…NFR-8)
 
@@ -138,11 +146,12 @@ henüz ölçülmemiş varsayımlardır. Her ortamda ölçülüp aşağıya yazı
 | Modelin ilk yüklenmesi (NFR-3) | ≤ 30 sn | | |
 | Kısa soruda ilk token (NFR-2) | ≤ 5 sn | | |
 | Üretim hızı, token/sn (NFR-4) | ≥ 5 | | |
-| 20 sayfalık PDF indeksleme (NFR-6) | ≤ 60 sn | | |
+| 21 sayfalık PDF indeksleme (NFR-6) | ≤ 60 sn | | |
 | RAG arama, model hariç (NFR-7) | ≤ 1 sn | | |
 
-Üretim hızı için: `ollama run gemma3:4b --verbose "Türkiye'nin başkenti neresidir?"`
-çıktısındaki `eval rate` değeri.
+Arayüz açılışı dışındaki bütün ölçümler tek komutla alınır:
+`python benchmarks/performans.py` (3 tekrarın ortalaması; tabloyu kendisi yazar).
+Arayüz açılışı kronometreyle ölçülür: `streamlit run` komutundan sayfa kullanılabilir olana kadar.
 
 ## 7. Giriş ve çıkış kriterleri
 
@@ -156,3 +165,5 @@ henüz ölçülmemiş varsayımlardır. Her ortamda ölçülüp aşağıya yazı
 |---|---|---|---|---|
 | 1 | `python -m src.rag` (Mac) | Varsayılan temperature ile aynı soruya bir kez doğru, bir kez "bulunamadı" cevabı; kaynak listesi kullanılmayan sayfaları da gösteriyordu | PR #24 | ✅ Düzeltildi (RAG'de temperature 0, yalnızca atıf yapılan kaynaklar) |
 | 2 | Birim test | Parçalama, "3. madde" gibi sıra sayılarındaki noktayı cümle sonu sayıyordu | PR #24 | ✅ Düzeltildi |
+| 3 | TS-30 / kod incelemesi (O-2) | `server.address` ayarı yoktu; terminalde "Network URL: 172.20.10.2:8501" görünüyordu, uygulama aynı ağdaki başka cihazlardan açılabiliyordu (NFR-14) | #13 test sonuçları PR'ı | ✅ `.streamlit/config.toml`'a `address = "localhost"` eklendi; TS-30 ile doğrulanacak |
+| 4 | Gereksinim karşılaştırması | Should/Could önceliğinde eksikler: KK-3.4/3.5 (prompt varsayılana dönme), KK-8.2 (başlık değiştirme), KK-10.1 (silmeden önce onay), yanıt uzunluğu ayarı, KK-17.2 (tek tıkla tekrar dene) | [gereksinimler.md §8](gereksinimler.md#8-izlenebilirlik-matrisi) | Kod dondurma sonrası; raporda (#14) belirtilecek |
