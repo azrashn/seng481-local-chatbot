@@ -6,3 +6,7 @@ backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#EEF2FF"
 textColor = "#1E1B4B"
 font = "sans serif"
+
+# Streamlit kullanım istatistiği (telemetri) gönderimini kapatır
+[browser]
+gatherUsageStats = false
