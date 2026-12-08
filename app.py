@@ -121,9 +121,9 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
             st.caption(TRIM_NOTICE)
         timing = {}
         partial: list[str] = []  # hata olursa yarım kalan cevap
+        start = time.perf_counter()
 
         def stream():
-            start = time.perf_counter()
             for piece in stream_chat(model, system_prompt, model_messages, chat_temperature):
                 partial.append(piece)
                 yield piece
@@ -145,6 +145,7 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
                     "assistant",
                     "".join(partial) + "\n\n⚠️ _Cevap yarıda kesildi._",
                     model=model,
+                    duration=time.perf_counter() - start,
                 )
 
         if answer is not None:
