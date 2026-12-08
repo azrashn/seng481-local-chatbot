@@ -27,7 +27,7 @@ karşıladığını doğrulamak. İki seviyede test yapılır:
 | Ortam | Donanım | İşletim sistemi | Kim |
 |---|---|---|---|
 | O-1 | Intel i7-14650HX, 32 GB RAM, NVIDIA RTX 5060 Laptop (8 GB VRAM) | Windows 11 | Esma |
-| O-2 | MacBook Air, Apple M2, 16 GB birleşik bellek | macOS | Belis |
+| O-2 | MacBook Air, Apple M2, 16 GB birleşik bellek | macOS 15.7.4 | Belis |
 
 Her iki ortamda: Ollama 0.40.x, `gemma3:4b`, `nomic-embed-text`, Python 3.12+.
 İki farklı işletim sistemi NFR-29'u da karşılar.
@@ -143,15 +143,21 @@ henüz ölçülmemiş varsayımlardır. Her ortamda ölçülüp aşağıya yazı
 | Ölçüm | Hedef | O-1 | O-2 |
 |---|---|---|---|
 | Arayüz açılışı (NFR-1) | ≤ 5 sn | | |
-| Modelin ilk yüklenmesi (NFR-3) | ≤ 30 sn | | |
-| Kısa soruda ilk token (NFR-2) | ≤ 5 sn | | |
-| Üretim hızı, token/sn (NFR-4) | ≥ 5 | | |
-| 21 sayfalık PDF indeksleme (NFR-6) | ≤ 60 sn | | |
-| RAG arama, model hariç (NFR-7) | ≤ 1 sn | | |
+| Modelin ilk yüklenmesi (NFR-3) | ≤ 30 sn | | ✅ 2.04 sn |
+| Kısa soruda ilk token (NFR-2) | ≤ 5 sn | | ✅ 0.17 sn |
+| Üretim hızı, token/sn (NFR-4) | ≥ 5 | | ✅ 13.3 token/sn |
+| 21 sayfalık PDF indeksleme (NFR-6) | ≤ 60 sn | | ✅ 1.65 sn (28 parça) |
+| RAG arama, model hariç (NFR-7) | ≤ 1 sn | | ✅ 0.02 sn |
 
 Arayüz açılışı dışındaki bütün ölçümler tek komutla alınır:
 `python benchmarks/performans.py` (3 tekrarın ortalaması; tabloyu kendisi yazar).
 Arayüz açılışı kronometreyle ölçülür: `streamlit run` komutundan sayfa kullanılabilir olana kadar.
+
+O-2 ölçümü: 9 Aralık, `benchmarks/performans.py`, gemma3:4b + nomic-embed-text, Python 3.12.10,
+ollama paketi 0.6.3; 3 tekrarın ortalaması (tek tek: yükleme 2.63 / 1.87 / 1.62 sn; ilk token
+0.21 / 0.13 / 0.15 sn; 12.3 / 14.5 / 13.1 token/sn; indeksleme 1.55 / 1.69 / 1.72 sn).
+Not: Arayüzde gösterilen "Yanıt süresi" cevabın tamamının süresidir (ör. TS-10'daki 14.8 sn,
+belge modunda uzun prompt ve ilk yükleme dahil); NFR-2 ise ilk token süresini ölçer.
 
 ## 7. Giriş ve çıkış kriterleri
 
