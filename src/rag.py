@@ -26,17 +26,20 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, BinaryIO
 
-# --- Ayarlar ---------------------------------------------------------------
-# #7 birleşince src/config.py'ye taşınacak. Başlangıç değerleri için bkz.
-# docs/gereksinimler.md, Ek 9.2.
+from src.config import (
+    CHROMA_DIR,
+    CHUNK_OVERLAP,
+    CHUNK_SIZE,
+    EMBED_MODEL,
+    MAX_PDF_MB,
+    RAG_TEMPERATURE,
+)
+from src.config import RAG_TOP_K as TOP_K
 
-EMBED_MODEL = "nomic-embed-text"
-CHROMA_DIR = "chroma_db"  # .gitignore'da
+# --- Ayarlar ---------------------------------------------------------------
+# Kullanıcının değiştirebileceği ayarlar src/config.py'dedir.
+
 COLLECTION_NAME = "belgeler"
-CHUNK_SIZE = 800  # karakter
-CHUNK_OVERLAP = 150  # karakter
-TOP_K = 4
-MAX_PDF_MB = 20
 EMBED_BATCH_SIZE = 32
 
 # Cümle sonu: nokta/ünlem/soru + boşluk. Rakamdan sonraki nokta sayılmaz, çünkü
@@ -49,11 +52,7 @@ DOC_PREFIX = "search_document: "
 QUERY_PREFIX = "search_query: "
 
 NOT_FOUND_ANSWER = "Bu bilgi yüklenen belgede bulunamadı."
-
-# Belgeye dayalı cevaplarda rastgelelik istenmez: aynı soru her seferinde aynı
-# cevabı almalı. Varsayılan temperature ile model bazen bilgi parçada olduğu
-# hâlde "bulunamadı" diyebiliyor (Mac'te gözlendi, PR #24).
-RAG_TEMPERATURE = 0.0
+SOURCES_HEADING = "**Kaynaklar**"
 
 # Embedding fonksiyonu: metin listesi -> vektör listesi (aynı sırada).
 Embedder = Callable[[list[str]], list[list[float]]]
@@ -518,6 +517,32 @@ def build_rag_prompt(question: str, sources: Sequence[Source], max_chars: int = 
         f"### Belge parçaları\n{context}\n\n"
         f"### Soru\n{question.strip()}"
     )
+
+
+def rag_messages(history: Sequence[dict], sources: Sequence[Source]) -> list[dict]:
+    """Modele gidecek mesaj listesi: son kullanıcı mesajı yerine kaynaklı prompt.
+
+    Kayıtlı sohbet değişmez; kullanıcı ekranda ve geçmişte kendi sorusunu görür,
+    model ise soruyu belge parçalarıyla birlikte alır.
+    """
+    if not history or history[-1]["role"] != "user":
+        raise ValueError("Son mesaj kullanıcı mesajı olmalı")
+    *earlier, last = history
+    return [*earlier, {"role": "user", "content": build_rag_prompt(last["content"], sources)}]
+
+
+def answer_with_sources(answer: str, sources: Sequence[Source]) -> tuple[str, str]:
+    """Cevabın sonuna, cevapta kullanılan kaynakların listesini ekler (FR-23).
+
+    (kaydedilecek metin, kaynak bloğu) döndürür. Kaynak listesi mesaj metninin
+    parçası olarak kaydedilir; böylece sohbet yeniden açıldığında ve dışa
+    aktarıldığında da görünür. Cevap "bulunamadı" ise blok boştur.
+    """
+    used = cited_sources(answer, sources)
+    if not used:
+        return answer, ""
+    block = f"{SOURCES_HEADING}\n{format_sources(used)}"
+    return f"{answer.rstrip()}\n\n{block}", block
 
 
 def cited_sources(answer: str, sources: Sequence[Source]) -> list[Source]:
