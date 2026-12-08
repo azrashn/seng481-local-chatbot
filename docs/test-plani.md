@@ -1,7 +1,7 @@
 # Test Planı (Issue #13)
 
 **Proje:** SENG 481 – P02 · Yerel LLM Chatbot
-**Hazırlayan:** Belis Özçelik · **Sürüm:** 0.1 (taslak) · **Tarih:** 07.12.2026
+**Hazırlayan:** Belis Özçelik · **Sürüm:** 0.2 (taslak) · **Tarih:** 08.12.2026
 **Dayanak:** [Gereksinim analizi](gereksinimler.md) (FR/NFR/UC kodları bu dokümana göre)
 
 > Bu sürüm taslaktır. Otomatik testler ve manuel senaryolar eklendikçe güncellenir;
@@ -41,18 +41,20 @@ python -m pytest -v tests/test_rag.py   # tek dosya, ayrıntılı
 ```
 
 Henüz `main`'de olmayan modüllerin testleri (`pytest.importorskip`) kendiliğinden
-**atlanır** (skipped), modül birleşince çalışmaya başlar.
+**atlanır** (skipped), modül birleşince çalışmaya başlar. `chromadb` kurulu değilse
+gerçek ChromaDB testi atlanır.
 
 ## 4. Otomatik test envanteri
 
 | Dosya | Modül | Kapsadığı gereksinimler | Test sayısı | Durum |
 |---|---|---|---|---|
-| `tests/test_export.py` | `export.py` | FR-18 (KK-18.1, 18.3), FR-19 | 12 | ✅ main'de geçiyor; JSON testleri PR #23 ile açılır |
-| `tests/test_chat_store.py` | `src/chat_store.py` | FR-4, KK-2.3; #8'de FR-7, FR-9 eklenecek | 7 | ⏳ PR #21 bekleniyor |
-| `tests/test_llm_client.py` | `src/llm_client.py` | FR-1, FR-4, FR-5, FR-11 | 9 | ⏳ PR #21 bekleniyor |
+| `tests/test_export.py` | `export.py` | FR-18 (KK-18.1, 18.3), FR-19 | 12 | ✅ main'de geçiyor (JSON dahil) |
+| `tests/test_chat_store.py` | `src/chat_store.py` | FR-4, KK-2.3 | 7 | ✅ main'de geçiyor |
+| `tests/test_chat_store_sqlite.py` | `src/chat_store.py` (SQLite) | FR-7…FR-10 | — | PR #26 (Sıla) |
+| `tests/test_llm_client.py` | `src/llm_client.py` | FR-1, FR-4, FR-5, FR-11 | 9 | ✅ main'de geçiyor |
 | `tests/test_context.py` | `src/context.py` | FR-13 | — | PR #22 (Esma) |
 | `tests/test_errors.py` | `src/errors.py` | FR-14, FR-15, FR-17 | — | PR #22 (Esma) |
-| `tests/test_rag.py` | `src/rag.py` | FR-20…FR-24, NFR-11 | 44 | PR #24 |
+| `tests/test_rag.py` | `src/rag.py` | FR-20…FR-24, NFR-11 | 51 | ✅ main'de; gerçek ChromaDB testi macOS ve Windows'ta geçti |
 
 `test_chat_store.py` ve `test_llm_client.py`, PR #21 incelemesinde kararlaştırılan
 arayüzü kontrol eder: `ChatStore.add_message(role, content, **extra)` ve
@@ -102,7 +104,7 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | TS-18 | Cevap sırasında Ollama kapanır | FR-17 | Uzun cevap isterken Ollama'yı kapat | Uygulama çökmez, anlaşılır hata mesajı | ⏳ | ⏳ |
 | TS-19 | Uzun sohbet | FR-13 | ~40 uzun mesajlık sohbet (veya küçük `num_ctx`) | Hata yok; "en eski mesajlar gönderilmedi" notu | ⏳ | ⏳ |
 
-### 5.5 PDF soru-cevap (#12 arayüze bağlanınca)
+### 5.5 PDF soru-cevap (#12, PR #27)
 
 Örnek belge: `tests/data/ornek-belge.pdf` (3 sayfa, kurgusal kütüphane yönergesi).
 
@@ -152,4 +154,5 @@ henüz ölçülmemiş varsayımlardır. Her ortamda ölçülüp aşağıya yazı
 
 | # | Senaryo | Açıklama | Issue / PR | Durum |
 |---|---|---|---|---|
-| | | | | |
+| 1 | `python -m src.rag` (Mac) | Varsayılan temperature ile aynı soruya bir kez doğru, bir kez "bulunamadı" cevabı; kaynak listesi kullanılmayan sayfaları da gösteriyordu | PR #24 | ✅ Düzeltildi (RAG'de temperature 0, yalnızca atıf yapılan kaynaklar) |
+| 2 | Birim test | Parçalama, "3. madde" gibi sıra sayılarındaki noktayı cümle sonu sayıyordu | PR #24 | ✅ Düzeltildi |
