@@ -21,6 +21,8 @@ from pypdf import PdfReader, PdfWriter
 
 from src import rag
 from src.rag import (
+    answer_with_sources,
+    rag_messages,
     BROKEN_MSG,
     ENCRYPTED_MSG,
     NO_TEXT_MSG,
@@ -453,6 +455,37 @@ def test_cited_sources_keeps_only_sources_named_in_answer():
     assert cited_sources("Kaynak 9", three) == three  # geçersiz numara: hepsi
     assert cited_sources("Cumartesi 18:00'e kadar açık.", three) == three  # atıf yok: hepsi
     assert cited_sources(NOT_FOUND_ANSWER, three) == []
+
+
+def test_rag_messages_replaces_only_last_question():
+    history = [
+        {"role": "user", "content": "Merhaba"},
+        {"role": "assistant", "content": "Selam!", "model": "gemma3:4b", "duration": 1.0},
+        {"role": "user", "content": "Gecikme bedeli ne kadar?"},
+    ]
+    sent = rag_messages(history, SOURCES)
+    assert sent[:2] == history[:2]
+    assert sent[2]["role"] == "user"
+    assert "[Kaynak 1 – kutuphane.pdf, sayfa 2]" in sent[2]["content"]
+    assert sent[2]["content"].endswith("Gecikme bedeli ne kadar?")
+    assert history[2]["content"] == "Gecikme bedeli ne kadar?"  # kayıtlı soru değişmez
+
+
+def test_rag_messages_needs_a_question_last():
+    with pytest.raises(ValueError):
+        rag_messages([{"role": "assistant", "content": "x"}], SOURCES)
+    with pytest.raises(ValueError):
+        rag_messages([], SOURCES)
+
+
+def test_answer_with_sources_appends_only_cited_sources():
+    text, block = answer_with_sources("Gün başına 2 TL. (Kaynak 1)\n", SOURCES)
+    assert block == "**Kaynaklar**\n- 📄 **kutuphane.pdf** – sayfa 2"
+    assert text == "Gün başına 2 TL. (Kaynak 1)\n\n" + block
+
+
+def test_answer_with_sources_adds_nothing_when_not_found():
+    assert answer_with_sources(NOT_FOUND_ANSWER, SOURCES) == (NOT_FOUND_ANSWER, "")
 
 
 def test_format_sources_groups_pages_by_document():

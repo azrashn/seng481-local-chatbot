@@ -19,6 +19,9 @@ from src.chat_store import ChatStore
 from src.config import APP_ICON, APP_TITLE, DEFAULT_MODEL, DEFAULT_TEMPERATURE
 from src.llm_client import list_local_models, stream_chat
 
+import rag_panel
+from src.config import RAG_TEMPERATURE
+
 st.set_page_config(page_title=APP_TITLE, page_icon=APP_ICON)
 st.title(f"{APP_ICON} {APP_TITLE}")
 st.caption("Model tamamen kendi bilgisayarınızda çalışır; verileriniz dışarı çıkmaz.")
@@ -64,6 +67,12 @@ with st.sidebar:
         store.clear()
         st.rerun()
 
+# --- Kenar çubuğu: PDF ile soru-cevap (#12) ---
+with st.sidebar:
+    st.divider()
+    # Belge modu açıksa seçili belgelerin kimlikleri, kapalıysa None
+    doc_ids = rag_panel.render_sidebar()
+
 # --- Sohbet geçmişi ---
 for msg in store.messages:
     with st.chat_message(msg["role"]):
@@ -77,12 +86,16 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
     with st.chat_message("user"):
         st.markdown(prompt)
 
+    # Belge modunda soru, bulunan belge parçalarıyla birlikte modele gider
+    sources, model_messages = rag_panel.prepare(doc_ids, store.messages)
+    chat_temperature = temperature if sources is None else RAG_TEMPERATURE
+
     with st.chat_message("assistant"):
         timing = {}
 
         def stream():
             start = time.perf_counter()
-            yield from stream_chat(model, system_prompt, store.messages, temperature)
+            yield from stream_chat(model, system_prompt, model_messages, chat_temperature)
             timing["duration"] = time.perf_counter() - start
 
         tokens = stream()
@@ -91,6 +104,7 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
             first_token = next(tokens, "")
 
         answer = st.write_stream(chain([first_token], tokens))
+        answer = rag_panel.show_sources(answer, sources)
         reply = store.add_message("assistant", answer, model=model, **timing)
         st.caption(format_response_info(reply))
 

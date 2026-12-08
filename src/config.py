@@ -11,3 +11,15 @@ DEFAULT_TEMPERATURE = 0.7
 # Arayüz (renk teması .streamlit/config.toml dosyasındadır)
 APP_TITLE = "Yerel LLM Chatbot"
 APP_ICON = "🤖"
+
+# PDF ile soru-cevap / RAG (Issue #12, bkz. docs/gereksinimler.md Ek 9.2)
+EMBED_MODEL = "nomic-embed-text"  # ollama pull nomic-embed-text
+CHROMA_DIR = "chroma_db"  # .gitignore'da
+CHUNK_SIZE = 800  # karakter
+CHUNK_OVERLAP = 150  # karakter
+RAG_TOP_K = 4  # soruya en yakın kaç parça modele gönderilir
+MAX_PDF_MB = 20
+# Belgeye dayalı cevaplarda rastgelelik istenmez: aynı soru hep aynı cevabı almalı.
+# Varsayılan temperature ile model bazen bilgi parçada olduğu hâlde "bulunamadı"
+# diyebiliyor (Mac'te gözlendi, PR #24).
+RAG_TEMPERATURE = 0.0
