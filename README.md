@@ -26,6 +26,8 @@ prompts.py          # sistem promptları ve personalar
 export.py           # sohbeti .md/.txt olarak dışa aktarma
 src/config.py       # varsayılan model ve sabitler
 src/llm_client.py   # Ollama çağrıları (model listesi, akışlı sohbet)
+src/context.py      # uzun sohbetlerde bağlam kırpma
+src/errors.py       # Ollama hatalarını anlaşılır Türkçe mesaja çevirme
 src/chat_store.py   # sohbetleri SQLite'a kaydeden katman (data/chats.db)
 ```
 

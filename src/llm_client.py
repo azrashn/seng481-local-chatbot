@@ -7,7 +7,27 @@ from collections.abc import Iterator
 
 import ollama
 
-from src.config import DEFAULT_TEMPERATURE
+from src.config import DEFAULT_MODEL, DEFAULT_TEMPERATURE
+from src.errors import user_message
+
+
+def list_models_or_error() -> tuple[list[str], str | None]:
+    """Yüklü Ollama modellerini ve varsa kullanıcıya gösterilecek hata mesajını döndürür.
+
+    Ollama kapalıysa ([], "Ollama'ya bağlanılamadı…"), çalışıyor ama hiç model
+    yoksa ([], "… ollama pull …") döner.
+    """
+    try:
+        response = ollama.list()
+        models = [m.model for m in response.models]
+    except Exception as exc:
+        return [], user_message(exc)
+    if not models:
+        return [], (
+            "Yüklü model bulunamadı. Terminalde "
+            f"`ollama pull {DEFAULT_MODEL}` komutuyla bir model indirin."
+        )
+    return models, None
 
 
 def list_local_models() -> list[str]:
@@ -15,11 +35,7 @@ def list_local_models() -> list[str]:
 
     Ollama'ya ulaşılamazsa boş liste döner.
     """
-    try:
-        response = ollama.list()
-        return [m.model for m in response.models]
-    except Exception:
-        return []
+    return list_models_or_error()[0]
 
 
 def stream_chat(
