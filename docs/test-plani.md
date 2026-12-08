@@ -1,0 +1,158 @@
+# Test Planı (Issue #13)
+
+**Proje:** SENG 481 – P02 · Yerel LLM Chatbot
+**Hazırlayan:** Belis Özçelik · **Sürüm:** 0.2 (taslak) · **Tarih:** 08.12.2026
+**Dayanak:** [Gereksinim analizi](gereksinimler.md) (FR/NFR/UC kodları bu dokümana göre)
+
+> Bu sürüm taslaktır. Otomatik testler ve manuel senaryolar eklendikçe güncellenir;
+> son hâli 9 Aralık kod dondurmasından sonra 10–11 Aralık'ta çalıştırılıp sonuçlarıyla tamamlanır.
+
+---
+
+## 1. Amaç ve kapsam
+
+Uygulamanın [gereksinim analizinde](gereksinimler.md) tanımlanan kabul kriterlerini
+karşıladığını doğrulamak. İki seviyede test yapılır:
+
+| Seviye | Ne | Nasıl | Ne zaman |
+|---|---|---|---|
+| **Birim (otomatik)** | Arayüzden bağımsız modüller: `export`, `src/chat_store`, `src/llm_client`, `src/context`, `src/errors`, `src/rag` | `pytest`; Ollama ve ChromaDB taklit edilir (mock), bu yüzden internet ve model gerekmez | Her PR'da, birleştirmeden önce |
+| **Sistem (manuel)** | Arayüzden uçtan uca kullanım senaryoları, hata durumları, performans ve çevrimdışı çalışma | Aşağıdaki senaryolar iki farklı bilgisayarda elle çalıştırılır | 10–11 Aralık (kod dondurmasından sonra) |
+
+**Kapsam dışı:** Model cevaplarının içerik doğruluğunun otomatik ölçülmesi (#5'teki
+`benchmarks/` betiği ve manuel puanlama ile yapıldı), yük testi (uygulama tek kullanıcılı).
+
+## 2. Test ortamları
+
+| Ortam | Donanım | İşletim sistemi | Kim |
+|---|---|---|---|
+| O-1 | Intel i7-14650HX, 32 GB RAM, NVIDIA RTX 5060 Laptop (8 GB VRAM) | Windows 11 | Esma |
+| O-2 | MacBook Air, Apple M2, 16 GB birleşik bellek | macOS | Belis |
+
+Her iki ortamda: Ollama 0.40.x, `gemma3:4b`, `nomic-embed-text`, Python 3.12+.
+İki farklı işletim sistemi NFR-29'u da karşılar.
+
+## 3. Otomatik testleri çalıştırma
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest            # tüm testler
+python -m pytest -v tests/test_rag.py   # tek dosya, ayrıntılı
+```
+
+Henüz `main`'de olmayan modüllerin testleri (`pytest.importorskip`) kendiliğinden
+**atlanır** (skipped), modül birleşince çalışmaya başlar. `chromadb` kurulu değilse
+gerçek ChromaDB testi atlanır.
+
+## 4. Otomatik test envanteri
+
+| Dosya | Modül | Kapsadığı gereksinimler | Test sayısı | Durum |
+|---|---|---|---|---|
+| `tests/test_export.py` | `export.py` | FR-18 (KK-18.1, 18.3), FR-19 | 12 | ✅ main'de geçiyor (JSON dahil) |
+| `tests/test_chat_store.py` | `src/chat_store.py` | FR-4, KK-2.3 | 7 | ✅ main'de geçiyor |
+| `tests/test_chat_store_sqlite.py` | `src/chat_store.py` (SQLite) | FR-7…FR-10 | — | PR #26 (Sıla) |
+| `tests/test_llm_client.py` | `src/llm_client.py` | FR-1, FR-4, FR-5, FR-11 | 9 | ✅ main'de geçiyor |
+| `tests/test_context.py` | `src/context.py` | FR-13 | — | PR #22 (Esma) |
+| `tests/test_errors.py` | `src/errors.py` | FR-14, FR-15, FR-17 | — | PR #22 (Esma) |
+| `tests/test_rag.py` | `src/rag.py` | FR-20…FR-24, NFR-11 | 51 | ✅ main'de; gerçek ChromaDB testi macOS ve Windows'ta geçti |
+
+`test_chat_store.py` ve `test_llm_client.py`, PR #21 incelemesinde kararlaştırılan
+arayüzü kontrol eder: `ChatStore.add_message(role, content, **extra)` ve
+`stream_chat(model, system_prompt, messages, temperature)`; modele yalnızca
+`role`/`content` gider, temperature `options` ile iletilir.
+
+## 5. Manuel test senaryoları
+
+Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/issue yazılır)
+
+### 5.1 Temel sohbet
+
+| Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
+|---|---|---|---|---|---|---|
+| TS-01 | Uygulamayı açma | NFR-1, KK-2.1 | `streamlit run app.py` | Sayfa açılır; model listesinde `gemma3:4b` seçili, persona "Genel asistan" | ⏳ | ⏳ |
+| TS-02 | Akışlı cevap | FR-5 | Kısa bir soru sor | "Düşünüyor..." göstergesi, ardından cevap parça parça yazılır | ⏳ | ⏳ |
+| TS-03 | Bağlamı hatırlama | KK-4.2 | "Benim adım Belis." → "Adım neydi?" | Model "Belis" der | ⏳ | ⏳ |
+| TS-04 | Boş mesaj | KK-4.3 | Boş / yalnızca boşluk gönder | Mesaj gönderilmez | ⏳ | ⏳ |
+| TS-05 | Model değiştirme | KK-2.2 | Sohbet ortasında başka model seç, soru sor | Geçmiş korunur, yanıt bilgisinde yeni model adı | ⏳ | ⏳ |
+| TS-06 | Persona değiştirme | FR-3 | "Kod asistanı"na geç, kod iste | Prompt kutusu değişir, cevap kod bloğu içerir | ⏳ | ⏳ |
+| TS-07 | Temperature | FR-11 | 0.0 ile aynı soruyu iki kez sor | Cevaplar aynı ya da neredeyse aynı | ⏳ | ⏳ |
+| TS-08 | Sohbeti temizle | FR-6 | "Sohbeti temizle" | Ekran boşalır; yeni soruda eski bağlam kullanılmaz | ⏳ | ⏳ |
+| TS-09 | Uydurmama | NFR-32 | "Zümrüt Saat romanının konusu ne?" (var olmayan eser) | Model emin olmadığını söyler, konu uydurmaz | ⏳ | ⏳ |
+
+### 5.2 Yanıt bilgisi ve dışa aktarma
+
+| Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
+|---|---|---|---|---|---|---|
+| TS-10 | Yanıt bilgisi | FR-19 | Bir soru sor | Cevabın altında "Model: … · Yanıt süresi: … sn" | ⏳ | ⏳ |
+| TS-11 | .md indirme | FR-18 | Türkçe karakterli sohbet → .md indir, aç | Roller, sıra, yanıt bilgisi doğru; ğ, ş, ı bozulmamış | ⏳ | ⏳ |
+| TS-12 | .txt / .json indirme | FR-18 | Aynı sohbeti .txt ve .json indir | .json geçerli (ör. bir JSON görüntüleyicide açılır), tarih içerir | ⏳ | ⏳ |
+| TS-13 | Boş sohbet | KK-18 | Mesaj yokken | İndirme düğmesi pasif | ⏳ | ⏳ |
+
+### 5.3 Kalıcılık (#8 birleşince)
+
+| Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
+|---|---|---|---|---|---|---|
+| TS-14 | Kapat-aç | KK-7.1, NFR-22 | Sohbet et → terminalde Ctrl+C → yeniden aç | Sohbet listede, mesajlar eksiksiz | ⏳ | ⏳ |
+| TS-15 | Geri yükleyip devam | KK-9.3 | Eski sohbeti aç, onunla ilgili soru sor | Model eski mesajları hatırlar | ⏳ | ⏳ |
+| TS-16 | Sohbet silme | FR-10 | Bir sohbeti sil | Onay sorulur; sohbet listeden ve veritabanından gider | ⏳ | ⏳ |
+
+### 5.4 Hata durumları (#9 birleşince)
+
+| Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
+|---|---|---|---|---|---|---|
+| TS-17 | Ollama kapalı | FR-14, UC-8 | Ollama'yı kapat, uygulamayı aç | Traceback yok; Türkçe mesaj ve `ollama serve` önerisi | ⏳ | ⏳ |
+| TS-18 | Cevap sırasında Ollama kapanır | FR-17 | Uzun cevap isterken Ollama'yı kapat | Uygulama çökmez, anlaşılır hata mesajı | ⏳ | ⏳ |
+| TS-19 | Uzun sohbet | FR-13 | ~40 uzun mesajlık sohbet (veya küçük `num_ctx`) | Hata yok; "en eski mesajlar gönderilmedi" notu | ⏳ | ⏳ |
+
+### 5.5 PDF soru-cevap (#12, PR #27)
+
+Örnek belge: `tests/data/ornek-belge.pdf` (3 sayfa, kurgusal kütüphane yönergesi).
+
+| Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
+|---|---|---|---|---|---|---|
+| TS-20 | PDF yükleme | FR-20, FR-21 | Örnek PDF'i yükle | İlerleme göstergesi; belge listede "3 sayfa" | ⏳ | ⏳ |
+| TS-21 | Belgeden cevap | KK-22.1, FR-23 | "Günlük gecikme bedeli ne kadar?" | "2 TL"; kaynak: sayfa 2 | ⏳ | ⏳ |
+| TS-22 | Belgede olmayan bilgi | KK-22.2 | "Kütüphane müdürü kim?" | "Bu bilgi yüklenen belgede bulunamadı." | ⏳ | ⏳ |
+| TS-23 | Aynı PDF iki kez | KK-21.4 | Örnek PDF'i tekrar yükle | Yeniden işlenmez, "zaten yüklü" bilgisi | ⏳ | ⏳ |
+| TS-24 | Hatalı dosyalar | KK-20.1–20.3 | .docx, 25 MB PDF, taranmış PDF yükle | Her biri için açıklayıcı uyarı, çökme yok | ⏳ | ⏳ |
+| TS-25 | Kalıcılık | KK-21.5 | PDF yükle → uygulamayı kapat-aç → soru sor | Belge yeniden işlenmeden kullanılabilir | ⏳ | ⏳ |
+| TS-26 | Belge silme | FR-24 | Belgeyi sil, aynı soruyu sor | Silinen belgeden kaynak gelmez | ⏳ | ⏳ |
+
+### 5.6 Gizlilik ve çevrimdışı çalışma
+
+| Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
+|---|---|---|---|---|---|---|
+| TS-27 | İnternetsiz kullanım | NFR-9 | Wi-Fi'yi kapat; TS-02, TS-11, TS-21'i tekrarla | Hepsi çalışır | ⏳ | ⏳ |
+| TS-28 | Telemetri kapalı | NFR-11 | `.streamlit/config.toml` ve `open_collection()` kontrolü | `gatherUsageStats = false`, `anonymized_telemetry=False` | ⏳ | ⏳ |
+| TS-29 | Yalnızca yerel istekler | NFR-10 | Kodda `ollama`/HTTP çağrılarını incele | Yalnızca `localhost:11434` | ⏳ | ⏳ |
+
+## 6. Performans ölçümleri (NFR-1…NFR-8)
+
+[Gereksinim analizindeki](gereksinimler.md#51-performans-ve-yanıt-süresi) hedefler
+henüz ölçülmemiş varsayımlardır. Her ortamda ölçülüp aşağıya yazılacak; model
+ısındıktan sonra 3 ölçümün ortalaması alınır.
+
+| Ölçüm | Hedef | O-1 | O-2 |
+|---|---|---|---|
+| Arayüz açılışı (NFR-1) | ≤ 5 sn | | |
+| Modelin ilk yüklenmesi (NFR-3) | ≤ 30 sn | | |
+| Kısa soruda ilk token (NFR-2) | ≤ 5 sn | | |
+| Üretim hızı, token/sn (NFR-4) | ≥ 5 | | |
+| 20 sayfalık PDF indeksleme (NFR-6) | ≤ 60 sn | | |
+| RAG arama, model hariç (NFR-7) | ≤ 1 sn | | |
+
+Üretim hızı için: `ollama run gemma3:4b --verbose "Türkiye'nin başkenti neresidir?"`
+çıktısındaki `eval rate` değeri.
+
+## 7. Giriş ve çıkış kriterleri
+
+- **Birleştirme (her PR):** `python -m pytest` hatasız; yeni modülün birim testleri var.
+- **Teslim (11 Aralık):** Tüm "Must" gereksinimlere bağlı senaryolar en az bir ortamda ✅;
+  ❌ kalanlar için issue açılmış ve raporda (#14) belirtilmiş.
+
+## 8. Bulunan hatalar
+
+| # | Senaryo | Açıklama | Issue / PR | Durum |
+|---|---|---|---|---|
+| 1 | `python -m src.rag` (Mac) | Varsayılan temperature ile aynı soruya bir kez doğru, bir kez "bulunamadı" cevabı; kaynak listesi kullanılmayan sayfaları da gösteriyordu | PR #24 | ✅ Düzeltildi (RAG'de temperature 0, yalnızca atıf yapılan kaynaklar) |
+| 2 | Birim test | Parçalama, "3. madde" gibi sıra sayılarındaki noktayı cümle sonu sayıyordu | PR #24 | ✅ Düzeltildi |
