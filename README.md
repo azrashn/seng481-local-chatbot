@@ -26,7 +26,7 @@ prompts.py          # sistem promptları ve personalar
 export.py           # sohbeti .md/.txt olarak dışa aktarma
 src/config.py       # varsayılan model ve sabitler
 src/llm_client.py   # Ollama çağrıları (model listesi, akışlı sohbet)
-src/chat_store.py   # sohbet geçmişi
+src/chat_store.py   # sohbetleri SQLite'a kaydeden katman (data/chats.db)
 ```
 
 ## Kurulum
@@ -58,7 +58,7 @@ src/chat_store.py   # sohbet geçmişi
 - [x] Cevabın akarak gelmesi (streaming)
 - [x] Model seçimi ve düzenlenebilir sistem promptu
 - [x] Sohbeti `.txt` / `.md` olarak indirme, her cevapta yanıt süresi ve model bilgisi
-- [ ] Sohbetleri kaydetme (SQLite)
+- [x] Sohbetleri kaydetme (SQLite), eski sohbetleri açma ve silme
 - [ ] PDF yükleyip belgeye göre soru sorma (RAG)
 - [x] Model karşılaştırma raporu
 

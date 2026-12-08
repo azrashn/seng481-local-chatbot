@@ -16,7 +16,7 @@ import streamlit as st
 from export import EXPORT_FORMATS, export_chat, format_response_info
 from prompts import DEFAULT_PERSONA, PERSONAS
 from src.chat_store import ChatStore
-from src.config import APP_ICON, APP_TITLE, DEFAULT_MODEL, DEFAULT_TEMPERATURE
+from src.config import APP_ICON, APP_TITLE, DB_PATH, DEFAULT_MODEL, DEFAULT_TEMPERATURE
 from src.llm_client import list_local_models, stream_chat
 
 st.set_page_config(page_title=APP_TITLE, page_icon=APP_ICON)
@@ -24,8 +24,32 @@ st.title(f"{APP_ICON} {APP_TITLE}")
 st.caption("Model tamamen kendi bilgisayarınızda çalışır; verileriniz dışarı çıkmaz.")
 
 if "store" not in st.session_state:
-    st.session_state.store = ChatStore()
+    st.session_state.store = ChatStore(DB_PATH)
+    # Sayfa yenilenince en son sohbet geri yüklenir
+    st.session_state.store.open_latest()
 store: ChatStore = st.session_state.store
+
+# --- Kenar çubuğu: sohbet listesi ---
+with st.sidebar:
+    st.header("💬 Sohbetler")
+    if st.button("➕ Yeni sohbet", use_container_width=True):
+        store.new_conversation()
+        st.rerun()
+    for conv in store.list_conversations():
+        open_col, delete_col = st.columns([5, 1])
+        is_current = conv["id"] == store.current_id
+        if open_col.button(
+            conv["title"],
+            key=f"open_{conv['id']}",
+            type="primary" if is_current else "secondary",
+            use_container_width=True,
+        ):
+            store.open_conversation(conv["id"])
+            st.rerun()
+        if delete_col.button("🗑️", key=f"delete_{conv['id']}", help="Sohbeti sil"):
+            store.delete_conversation(conv["id"])
+            st.rerun()
+    st.divider()
 
 # --- Kenar çubuğu: ayarlar ---
 with st.sidebar:
@@ -60,7 +84,7 @@ with st.sidebar:
         "Sistem promptu", PERSONAS[persona], height=260, key=f"prompt_{persona}"
     )
 
-    if st.button("🗑️ Sohbeti temizle"):
+    if st.button("🗑️ Sohbeti temizle", help="Geçerli sohbeti siler"):
         store.clear()
         st.rerun()
 

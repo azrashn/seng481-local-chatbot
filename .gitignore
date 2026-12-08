@@ -25,3 +25,6 @@ chroma_db/
 .DS_Store
 Thumbs.db
 benchmarks/sonuclar/
+
+# Sohbet veritabanı klasörü
+data/*.db
