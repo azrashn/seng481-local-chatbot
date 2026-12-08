@@ -7,6 +7,10 @@ secondaryBackgroundColor = "#EEF2FF"
 textColor = "#1E1B4B"
 font = "sans serif"
 
+# Sağ üstteki "Deploy" düğmesini gizler (uygulama yerelde çalışır)
+[client]
+toolbarMode = "minimal"
+
 # Streamlit kullanım istatistiği (telemetri) gönderimini kapatır
 [browser]
 gatherUsageStats = false
