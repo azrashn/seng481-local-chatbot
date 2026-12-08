@@ -7,22 +7,29 @@
     4. streamlit run app.py
 """
 
+import time
+from datetime import datetime
+from itertools import chain
+
 import streamlit as st
 
+from export import EXPORT_FORMATS, export_chat, format_response_info
 from prompts import DEFAULT_PERSONA, PERSONAS
 from src.chat_store import ChatStore
-from src.config import DEFAULT_MODEL, PAGE_ICON, PAGE_TITLE
+from src.config import APP_ICON, APP_TITLE, DEFAULT_MODEL, DEFAULT_TEMPERATURE
 from src.llm_client import list_local_models, stream_chat
 
-st.set_page_config(page_title=PAGE_TITLE, page_icon=PAGE_ICON)
-st.title("💬 Yerel LLM Chatbot")
+st.set_page_config(page_title=APP_TITLE, page_icon=APP_ICON)
+st.title(f"{APP_ICON} {APP_TITLE}")
+st.caption("Model tamamen kendi bilgisayarınızda çalışır; verileriniz dışarı çıkmaz.")
 
-# --- Kenar çubuğu: ayarlar ---
 if "store" not in st.session_state:
     st.session_state.store = ChatStore()
+store: ChatStore = st.session_state.store
 
+# --- Kenar çubuğu: ayarlar ---
 with st.sidebar:
-    st.header("Ayarlar")
+    st.header("⚙️ Ayarlar")
     models = list_local_models()
     if not models:
         st.error(
@@ -39,21 +46,30 @@ with st.sidebar:
     persona = st.selectbox(
         "Persona", list(PERSONAS), index=list(PERSONAS).index(DEFAULT_PERSONA)
     )
+    temperature = st.slider(
+        "Temperature",
+        min_value=0.0,
+        max_value=1.5,
+        value=DEFAULT_TEMPERATURE,
+        step=0.1,
+        format="%.1f",
+        help="Düşük değer daha tutarlı, yüksek değer daha yaratıcı cevaplar üretir.",
+    )
     # key persona'ya bağlı: persona değişince metin kutusu yeni promptla yenilenir
     system_prompt = st.text_area(
         "Sistem promptu", PERSONAS[persona], height=260, key=f"prompt_{persona}"
     )
 
-    if st.button("Sohbeti temizle"):
-        st.session_state.store.clear()
+    if st.button("🗑️ Sohbeti temizle"):
+        store.clear()
         st.rerun()
 
 # --- Sohbet geçmişi ---
-store: ChatStore = st.session_state.store
-
 for msg in store.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
+        if "model" in msg:
+            st.caption(format_response_info(msg))
 
 # --- Yeni mesaj ---
 if prompt := st.chat_input("Mesajınızı yazın..."):
@@ -62,6 +78,34 @@ if prompt := st.chat_input("Mesajınızı yazın..."):
         st.markdown(prompt)
 
     with st.chat_message("assistant"):
-        answer = st.write_stream(stream_chat(model, system_prompt, store.messages))
+        timing = {}
 
-    store.add_message("assistant", answer)
+        def stream():
+            start = time.perf_counter()
+            yield from stream_chat(model, system_prompt, store.messages, temperature)
+            timing["duration"] = time.perf_counter() - start
+
+        tokens = stream()
+        # İlk parça gelene kadar (model yüklenirken uzun sürebilir) gösterge döner
+        with st.spinner("Düşünüyor..."):
+            first_token = next(tokens, "")
+
+        answer = st.write_stream(chain([first_token], tokens))
+        reply = store.add_message("assistant", answer, model=model, **timing)
+        st.caption(format_response_info(reply))
+
+# --- Dışa aktarma ---
+# En sonda çizilir ki indirilen dosya son cevabı da içersin
+with st.sidebar:
+    st.divider()
+    st.subheader("Sohbeti dışa aktar")
+    fmt = st.radio(
+        "Dosya biçimi", list(EXPORT_FORMATS), format_func=lambda f: f".{f}", horizontal=True
+    )
+    st.download_button(
+        "Sohbeti indir",
+        data=export_chat(store.messages, fmt),
+        file_name=f"sohbet_{datetime.now():%Y%m%d_%H%M%S}.{fmt}",
+        mime=EXPORT_FORMATS[fmt],
+        disabled=not store.messages,
+    )

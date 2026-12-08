@@ -13,11 +13,17 @@ class ChatStore:
 
     @property
     def messages(self) -> list[dict]:
-        """Mesaj listesi: [{"role": "user" | "assistant", "content": str}, ...]"""
+        """Mesaj listesi: [{"role": "user" | "assistant", "content": str, ...}, ...]
+
+        Asistan mesajlarında yanıt bilgileri (model, duration) de bulunabilir.
+        """
         return self._messages
 
-    def add_message(self, role: str, content: str) -> None:
-        self._messages.append({"role": role, "content": content})
+    def add_message(self, role: str, content: str, **extra) -> dict:
+        """Mesaj ekler. extra: model, duration gibi ek alanlar (Issue #11)."""
+        message = {"role": role, "content": content, **extra}
+        self._messages.append(message)
+        return message
 
     def clear(self) -> None:
         self._messages.clear()
