@@ -78,7 +78,7 @@ gösterildi. MacBook Air M2, gemma3:4b.*
 **Sonuçlar**
 - Otomatik: 9 Aralık, `main` üzerinde **127 test, 126 geçti, 1 atlandı** (gerçek ChromaDB testi;
   yalnızca chromadb kurulu olmayan ortamda atlanıyor). Ekipteki herkesin modülünün testi var.
-- Bulunan hatalar: 4 kayıt (2'si RAG, 1'i ağ erişimi/NFR-14, 1'i gereksinim eksikleri listesi).
+- Bulunan hatalar: 5 kayıt (2'si RAG, 1'i ağ erişimi/NFR-14, 1'i belge modu kullanılabilirliği, 1'i gereksinim eksikleri listesi).
 - Performans (O-2, MacBook Air M2, gemma3:4b): model yükleme 2.04 sn, ilk token 0.17 sn,
   13.3 token/sn, 21 sayfalık PDF indeksleme 1.65 sn, RAG arama 0.02 sn. Bütün hedefler karşılandı.
 - Manuel senaryolar: *10–11 Aralık'ta tamamlanacak* (test planı bölüm 5).
@@ -97,7 +97,7 @@ uygulamayı bir kez açıp örnek PDF'i yükle (belge diskte kalır).
 
 1. Wi-Fi'yi kapat. Ollama uygulaması açık olsun.
 2. `python -m streamlit run app.py` → terminalde yalnızca "Local URL" göründüğünü göster (NFR-14).
-3. Sol tarafta **ornek-belge.pdf · 3 sayfa** hazır; "Belgelere göre cevapla" açık.
+3. Sol tarafta **ornek-belge.pdf · 3 sayfa** hazır; **"Belgelere göre cevapla"** anahtarını aç.
 4. Sor: **"Günlük gecikme bedeli ne kadar?"** → "2 TL", Kaynaklar: sayfa 2; "Kullanılan belge parçaları"nı aç.
 5. Sor: **"Kütüphane müdürü kim?"** → "Bu bilgi yüklenen belgede bulunamadı." (uydurmuyor)
 6. Anahtarı kapat, normal bir soru sor → model kendi bilgisiyle cevap veriyor.

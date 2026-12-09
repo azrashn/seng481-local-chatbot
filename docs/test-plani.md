@@ -119,7 +119,7 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 |---|---|---|---|---|---|---|
 | TS-20 | PDF yükleme | FR-20, FR-21 | Örnek PDF'i yükle | İlerleme göstergesi; belge listede "3 sayfa" | ⏳ | ✅ 8 Ara: "ornek-belge.pdf · 3 sayfa" |
 | TS-21 | Belgeden cevap | KK-22.1, FR-23 | "Günlük gecikme bedeli ne kadar?" | "2 TL"; kaynak: sayfa 2 | ⏳ | ✅ 8 Ara: "gün başına 2 TL", Kaynaklar: sayfa 2 |
-| TS-22 | Belgede olmayan bilgi | KK-22.2 | "Kütüphane müdürü kim?" | "Bu bilgi yüklenen belgede bulunamadı." | ⏳ | ⏳ |
+| TS-22 | Belgede olmayan bilgi | KK-22.2 | "Kütüphane müdürü kim?" | "Bu bilgi yüklenen belgede bulunamadı." | ⏳ | ✅ 9 Ara: belge modu açıkken "türkiyenin başkenti neresi" (belgede yok) → "Bu bilgi yüklenen belgede bulunamadı.", iki denemede de uydurmadı |
 | TS-23 | Aynı PDF iki kez | KK-21.4 | Örnek PDF'i tekrar yükle | Yeniden işlenmez, "zaten yüklü" bilgisi | ⏳ | ⏳ |
 | TS-24 | Hatalı dosyalar | KK-20.1–20.3 | .docx, 25 MB PDF, taranmış PDF yükle | Her biri için açıklayıcı uyarı, çökme yok | ⏳ | ⏳ |
 | TS-25 | Kalıcılık | KK-21.5 | PDF yükle → uygulamayı kapat-aç → soru sor | Belge yeniden işlenmeden kullanılabilir | ⏳ | ⏳ |
@@ -173,3 +173,4 @@ belge modunda uzun prompt ve ilk yükleme dahil); NFR-2 ise ilk token süresini 
 | 2 | Birim test | Parçalama, "3. madde" gibi sıra sayılarındaki noktayı cümle sonu sayıyordu | PR #24 | ✅ Düzeltildi |
 | 3 | TS-30 / kod incelemesi (O-2) | `server.address` ayarı yoktu; terminalde "Network URL: 172.20.10.2:8501" görünüyordu, uygulama aynı ağdaki başka cihazlardan açılabiliyordu (NFR-14) | #13 test sonuçları PR'ı | ✅ `.streamlit/config.toml`'a `address = "localhost"` eklendi; TS-30 ile doğrulanacak |
 | 4 | Gereksinim karşılaştırması | Should/Could önceliğinde eksikler: KK-3.4/3.5 (prompt varsayılana dönme), KK-8.2 (başlık değiştirme), KK-10.1 (silmeden önce onay), yanıt uzunluğu ayarı, KK-17.2 (tek tıkla tekrar dene) | [gereksinimler.md §8](gereksinimler.md#8-izlenebilirlik-matrisi) | Kod dondurma sonrası; raporda (#14) belirtilecek |
+| 5 | TS-02 denemesi (O-2) | PDF yüklü olduğunda "Belgelere göre cevapla" kendiliğinden açık geliyordu; genel bir soru ("türkiyenin başkenti neresi") belgede aranıp "belgede bulunamadı" cevabı aldı. Kullanıcı anahtarın açık olduğunu fark etmeyebilir | #13 test sonuçları PR'ı | ✅ Anahtar varsayılan olarak kapalı; kapalıyken "Belge hakkında soru sormak için anahtarı açın" ipucu |
