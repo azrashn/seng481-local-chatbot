@@ -80,11 +80,11 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | TS-02 | Akışlı cevap | FR-5 | Kısa bir soru sor | "Düşünüyor..." göstergesi, ardından cevap parça parça yazılır | ⏳ | ✅ 9 Ara: "Türkiye'nin başkenti Ankara'dır." (3.9 sn) |
 | TS-03 | Bağlamı hatırlama | KK-4.2 | "Benim adım Belis." → "Adım neydi?" | Model "Belis" der | ⏳ | ✅ 9 Ara: "Adınız Belis." |
 | TS-04 | Boş mesaj | KK-4.3 | Boş / yalnızca boşluk gönder | Mesaj gönderilmez | ⏳ | ❌ 9 Ara: boş balon gönderildi, model "Yardımcı olabilir miyim?" dedi → düzeltildi (hata #6); ✅ 9 Ara tekrar denendi, gönderilmiyor |
-| TS-05 | Model değiştirme | KK-2.2 | Sohbet ortasında başka model seç, soru sor | Geçmiş korunur, yanıt bilgisinde yeni model adı | ⏳ | ⏳ |
-| TS-06 | Persona değiştirme | FR-3 | "Kod asistanı"na geç, kod iste | Prompt kutusu değişir, cevap kod bloğu içerir | ⏳ | ⏳ |
+| TS-05 | Model değiştirme | KK-2.2 | Sohbet ortasında başka model seç, soru sor | Geçmiş korunur, yanıt bilgisinde yeni model adı | ⏳ | ⚠️ 9 Ara: sohbet modeli olarak yalnızca gemma3:4b yüklü, model değiştirme denenemedi; listede embedding modeli göründü (hata #9) ve seçilince uygulama çökmeden Türkçe hata verdi (FR-15) |
+| TS-06 | Persona değiştirme | FR-3 | "Kod asistanı"na geç, kod iste | Prompt kutusu değişir, cevap kod bloğu içerir | ⏳ | ✅ 9 Ara: "Kod asistanı" seçilince prompt kutusu değişti; cevap kod bloğunda geldi |
 | TS-07 | Temperature | FR-11 | 0.0 ile aynı soruyu iki kez sor | Cevaplar aynı ya da neredeyse aynı | ⏳ | ⏳ |
-| TS-08 | Sohbeti temizle | FR-6 | "Sohbeti temizle" | Ekran boşalır; yeni soruda eski bağlam kullanılmaz | ⏳ | ⏳ |
-| TS-09 | Uydurmama | NFR-32 | "Zümrüt Saat romanının konusu ne?" (var olmayan eser) | Model emin olmadığını söyler, konu uydurmaz | ⏳ | ⏳ |
+| TS-08 | Sohbeti temizle | FR-6 | "Sohbeti temizle" | Ekran boşalır; yeni soruda eski bağlam kullanılmaz | ⏳ | ✅ 9 Ara: temizledikten sonra "Az önce hangi dilde kod istedim?" sorusunu bilmedi |
+| TS-09 | Uydurmama | NFR-32 | "Zümrüt Saat romanının konusu ne?" (var olmayan eser) | Model emin olmadığını söyler, konu uydurmaz | ⏳ | ✅ 9 Ara: "Bu konuda emin değilim; bu eser hakkında güvenilir bilgim yok." |
 
 ### 5.2 Yanıt bilgisi ve dışa aktarma
 
@@ -93,15 +93,15 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | TS-10 | Yanıt bilgisi | FR-19 | Bir soru sor | Cevabın altında "Model: … · Yanıt süresi: … sn" | ⏳ | ✅ 8 Ara: "Model: gemma3:4b · Yanıt süresi: 14.8 sn" |
 | TS-11 | .md indirme | FR-18 | Türkçe karakterli sohbet → .md indir, aç | Roller, sıra, yanıt bilgisi doğru; ğ, ş, ı bozulmamış | ⏳ | ✅ 9 Ara: Türkçe karakterler (ğüşıöç İĞÜŞÖÇ) .md dosyasında bozulmadı |
 | TS-12 | .txt / .json indirme | FR-18 | Aynı sohbeti .txt ve .json indir | .json geçerli (ör. bir JSON görüntüleyicide açılır), tarih içerir | ⏳ | ✅ 9 Ara: .json indi ve açıldı |
-| TS-13 | Boş sohbet | KK-18 | Mesaj yokken | İndirme düğmesi pasif | ⏳ | ⏳ |
+| TS-13 | Boş sohbet | KK-18 | Mesaj yokken | İndirme düğmesi pasif | ⏳ | ✅ 9 Ara: boş sohbette "Sohbeti indir" pasif |
 
 ### 5.3 Kalıcılık (#8 birleşince)
 
 | Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
 |---|---|---|---|---|---|---|
-| TS-14 | Kapat-aç | KK-7.1, NFR-22 | Sohbet et → terminalde Ctrl+C → yeniden aç | Sohbet listede, mesajlar eksiksiz | ⏳ | ⏳ |
-| TS-15 | Geri yükleyip devam | KK-9.3 | Eski sohbeti aç, onunla ilgili soru sor | Model eski mesajları hatırlar | ⏳ | ⏳ |
-| TS-16 | Sohbet silme | FR-10 | Bir sohbeti sil | Onay sorulur; sohbet listeden ve veritabanından gider | ⏳ | ⏳ |
+| TS-14 | Kapat-aç | KK-7.1, NFR-22 | Sohbet et → terminalde Ctrl+C → yeniden aç | Sohbet listede, mesajlar eksiksiz | ⏳ | ✅ 9 Ara: uygulama yeniden başlatıldıktan sonra (13:16) sohbet listesi ve eski mesajlar duruyordu; ayrıca yeni bir tarayıcı oturumunda da (Claude uygulaması içindeki tarayıcı) aynı sohbet bütün mesajlarıyla yüklendi |
+| TS-15 | Geri yükleyip devam | KK-9.3 | Eski sohbeti aç, onunla ilgili soru sor | Model eski mesajları hatırlar | ⏳ | ✅ 9 Ara: geri yüklenen sohbette "Az önce sana adımı söylemiştim, neydi?" → "Adınız Belis." |
+| TS-16 | Sohbet silme | FR-10 | Bir sohbeti sil | Onay sorulur; sohbet listeden ve veritabanından gider | ⏳ | ✅ 9 Ara: sohbet listeden silindi (onay sorulmadı, bkz. hata #4 / KK-10.1) |
 
 ### 5.4 Hata durumları (#9 birleşince)
 
@@ -122,7 +122,7 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | TS-22 | Belgede olmayan bilgi | KK-22.2 | "Kütüphane müdürü kim?" | "Bu bilgi yüklenen belgede bulunamadı." | ⏳ | ✅ 9 Ara: belge modu açıkken "türkiyenin başkenti neresi" (belgede yok) → "Bu bilgi yüklenen belgede bulunamadı.", iki denemede de uydurmadı |
 | TS-23 | Aynı PDF iki kez | KK-21.4 | Örnek PDF'i tekrar yükle | Yeniden işlenmez, "zaten yüklü" bilgisi | ⏳ | ⏳ |
 | TS-24 | Hatalı dosyalar | KK-20.1–20.3 | .docx, 25 MB PDF, taranmış PDF yükle | Her biri için açıklayıcı uyarı, çökme yok | ⏳ | ⏳ |
-| TS-25 | Kalıcılık | KK-21.5 | PDF yükle → uygulamayı kapat-aç → soru sor | Belge yeniden işlenmeden kullanılabilir | ⏳ | ⏳ |
+| TS-25 | Kalıcılık | KK-21.5 | PDF yükle → uygulamayı kapat-aç → soru sor | Belge yeniden işlenmeden kullanılabilir | ⏳ | ✅ 9 Ara: 8 Aralık'ta yüklenen ornek-belge.pdf uygulama yeniden başlatıldıktan sonra listede "3 sayfa" olarak duruyordu, yeniden işlenmedi |
 | TS-26 | Belge silme | FR-24 | Belgeyi sil, aynı soruyu sor | Silinen belgeden kaynak gelmez | ⏳ | ⏳ |
 
 ### 5.6 Gizlilik ve çevrimdışı çalışma
@@ -177,3 +177,4 @@ belge modunda uzun prompt ve ilk yükleme dahil); NFR-2 ise ilk token süresini 
 | 6 | TS-04 (O-2) | Yalnızca boşluktan oluşan mesaj gönderiliyor, kaydediliyor ve modele gidiyordu (KK-4.3) | #13 test sonuçları PR'ı | ✅ `app.py`: boş/boşluk mesaj gönderilmez, mesajlar kırpılarak kaydedilir |
 | 7 | TS-20 ekranı (O-2) | Yükleme alanının başlığı "en fazla 20 MB", Streamlit'in yazısı "200MB per file" diyordu | #13 test sonuçları PR'ı | ✅ `.streamlit/config.toml`: `maxUploadSize = 20`; 9 Ara doğrulandı |
 | 8 | TS-11 denemesi (O-2) | "Çağrı, ğüşıöç İĞÜŞÖÇ yaz" isteğine model "Bu konuda emin değilim; bu eser hakkında güvenilir bilgim yok." cevabı verdi. Sistem promptundaki "uydurma yok" kuralı basit bir yazma isteğini de bilinmeyen bir eser sorusu gibi algılatıyor (aşırı temkin) | `prompts.py` (#6) | Açık: prompt ayarı Esma'ya bildirildi; raporda "uydurmama ↔ yardımcı olma dengesi" olarak tartışılacak |
+| 9 | TS-05 (O-2) | Model listesinde RAG için indirilen `nomic-embed-text` embedding modeli de görünüyordu (KK-1.2); seçilince "does not support chat (status code: 400)" hatası | #13 test sonuçları PR'ı | ✅ `src/llm_client.py`: embedding modelleri listelenmiyor (`is_chat_model`), 2 birim testi |

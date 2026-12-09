@@ -66,6 +66,18 @@ def test_list_local_models(llm):
     assert llm.list_local_models() == ["gemma3:4b", "qwen3:8b"]
 
 
+def test_embedding_models_are_not_listed(llm, fake_ollama):
+    # KK-1.2; test planı, bulunan hata #9
+    fake_ollama.models = ("gemma3:4b", "nomic-embed-text:latest", "mxbai-embed-large", "qwen3:8b")
+    assert llm.list_local_models() == ["gemma3:4b", "qwen3:8b"]
+
+
+def test_only_embedding_model_installed_counts_as_no_model(llm, fake_ollama):
+    fake_ollama.models = ("nomic-embed-text:latest",)
+    models, error = llm.list_models_or_error()
+    assert models == [] and "ollama pull" in error
+
+
 def test_list_local_models_returns_empty_when_ollama_is_down(llm, fake_ollama):
     fake_ollama.error = ConnectionError("Failed to connect to Ollama")
     assert llm.list_local_models() == []
