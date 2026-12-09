@@ -107,8 +107,8 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 
 | Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
 |---|---|---|---|---|---|---|
-| TS-17 | Ollama kapalı | FR-14, UC-8 | Ollama'yı kapat, uygulamayı aç | Traceback yok; Türkçe mesaj ve `ollama serve` önerisi | ⏳ | ⏳ |
-| TS-18 | Cevap sırasında Ollama kapanır | FR-17 | Uzun cevap isterken Ollama'yı kapat | Uygulama çökmez, anlaşılır hata mesajı | ⏳ | ⏳ |
+| TS-17 | Ollama kapalı | FR-14, UC-8 | Ollama'yı kapat, uygulamayı aç | Traceback yok; Türkçe mesaj ve `ollama serve` önerisi | ⏳ | ✅ 9 Ara: Ollama Etkinlik Monitörü'nden kapatıldı; traceback yok, kenar çubuğunda "Ollama'ya bağlanılamadı. Ollama uygulamasını başlatın veya terminalde `ollama serve` komutunu çalıştırın, sonra tekrar deneyin."; Ollama açılıp sayfa yenilenince normale döndü |
+| TS-18 | Cevap sırasında Ollama kapanır | FR-17 | Uzun cevap isterken Ollama'yı kapat | Uygulama çökmez, anlaşılır hata mesajı | ⏳ | ✅ 9 Ara: cevap yazılırken Ollama kapatıldı; çökme yok, gelen kısım korundu ve "⚠️ Cevap yarıda kesildi." etiketiyle kaydedildi. Hata mesajı genel kaldı (bulgu #11) |
 | TS-19 | Uzun sohbet | FR-13 | ~40 uzun mesajlık sohbet (veya küçük `num_ctx`) | Hata yok; "en eski mesajlar gönderilmedi" notu | ⏳ | ⚠️ Manuel olarak yapılmadı; kırpma mantığı `tests/test_context.py` (12 birim testi) ile doğrulandı |
 
 ### 5.5 PDF soru-cevap (#12, PR #27)
@@ -179,3 +179,4 @@ belge modunda uzun prompt ve ilk yükleme dahil); NFR-2 ise ilk token süresini 
 | 8 | TS-11 denemesi (O-2) | "Çağrı, ğüşıöç İĞÜŞÖÇ yaz" isteğine model "Bu konuda emin değilim; bu eser hakkında güvenilir bilgim yok." cevabı verdi. Sistem promptundaki "uydurma yok" kuralı basit bir yazma isteğini de bilinmeyen bir eser sorusu gibi algılatıyor (aşırı temkin) | `prompts.py` (#6) | Açık: prompt ayarı Esma'ya bildirildi; raporda "uydurmama ↔ yardımcı olma dengesi" olarak tartışılacak |
 | 9 | TS-05 (O-2) | Model listesinde RAG için indirilen `nomic-embed-text` embedding modeli de görünüyordu (KK-1.2); seçilince "does not support chat (status code: 400)" hatası | #13 test sonuçları PR'ı | ✅ `src/llm_client.py`: embedding modelleri listelenmiyor (`is_chat_model`), 2 birim testi |
 | 10 | TS-21 tekrarı (O-2) | İçinde iki "Bu bilgi yüklenen belgede bulunamadı." cevabı olan bir sohbette, cevabı belgede olan soru ("Grup çalışma odası en fazla kaç saat rezerve edilebilir?") da "bulunamadı" cevabı aldı. Aynı soru yeni sohbette doğru cevaplandı ("en fazla 2 saatlik", sayfa 3): model geçmişteki kalıbı kopyalıyor | #13 test sonuçları PR'ı | ✅ `src/rag.py` `rag_messages()`: belge modunda önceki "bulunamadı" cevapları ve soruları modele gönderilmiyor (kayıt değişmez); birim testi var, Mac'te tekrar denenecek |
+| 11 | TS-18 (O-2) | Cevap sırasında Ollama kapanınca mesaj "Beklenmeyen bir hata oluştu… Ayrıntı: peer closed connection without sending complete message body (incomplete chunked read)" oldu; bağlantının koptuğu ve Ollama'nın başlatılması gerektiği söylenmiyor (FR-17, NFR-18) | `src/errors.py` (#9) | Açık: `_is_connection_error` httpx `RemoteProtocolError` / "peer closed connection" durumunu tanımıyor; Esma'ya bildirildi |
