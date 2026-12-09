@@ -79,7 +79,7 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | TS-01 | Uygulamayı açma | NFR-1, KK-2.1 | `streamlit run app.py` | Sayfa açılır; model listesinde `gemma3:4b` seçili, persona "Genel asistan" | ⏳ | ✅ 9 Ara |
 | TS-02 | Akışlı cevap | FR-5 | Kısa bir soru sor | "Düşünüyor..." göstergesi, ardından cevap parça parça yazılır | ⏳ | ✅ 9 Ara: "Türkiye'nin başkenti Ankara'dır." (3.9 sn) |
 | TS-03 | Bağlamı hatırlama | KK-4.2 | "Benim adım Belis." → "Adım neydi?" | Model "Belis" der | ⏳ | ✅ 9 Ara: "Adınız Belis." |
-| TS-04 | Boş mesaj | KK-4.3 | Boş / yalnızca boşluk gönder | Mesaj gönderilmez | ⏳ | ❌ 9 Ara: boş balon gönderildi, model "Yardımcı olabilir miyim?" dedi → düzeltildi (hata #6), ⏳ tekrar denenecek |
+| TS-04 | Boş mesaj | KK-4.3 | Boş / yalnızca boşluk gönder | Mesaj gönderilmez | ⏳ | ❌ 9 Ara: boş balon gönderildi, model "Yardımcı olabilir miyim?" dedi → düzeltildi (hata #6); ✅ 9 Ara tekrar denendi, gönderilmiyor |
 | TS-05 | Model değiştirme | KK-2.2 | Sohbet ortasında başka model seç, soru sor | Geçmiş korunur, yanıt bilgisinde yeni model adı | ⏳ | ⏳ |
 | TS-06 | Persona değiştirme | FR-3 | "Kod asistanı"na geç, kod iste | Prompt kutusu değişir, cevap kod bloğu içerir | ⏳ | ⏳ |
 | TS-07 | Temperature | FR-11 | 0.0 ile aynı soruyu iki kez sor | Cevaplar aynı ya da neredeyse aynı | ⏳ | ⏳ |
@@ -91,8 +91,8 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | Kod | Senaryo | İlgili | Adımlar | Beklenen sonuç | O-1 | O-2 |
 |---|---|---|---|---|---|---|
 | TS-10 | Yanıt bilgisi | FR-19 | Bir soru sor | Cevabın altında "Model: … · Yanıt süresi: … sn" | ⏳ | ✅ 8 Ara: "Model: gemma3:4b · Yanıt süresi: 14.8 sn" |
-| TS-11 | .md indirme | FR-18 | Türkçe karakterli sohbet → .md indir, aç | Roller, sıra, yanıt bilgisi doğru; ğ, ş, ı bozulmamış | ⏳ | ⏳ |
-| TS-12 | .txt / .json indirme | FR-18 | Aynı sohbeti .txt ve .json indir | .json geçerli (ör. bir JSON görüntüleyicide açılır), tarih içerir | ⏳ | ⏳ |
+| TS-11 | .md indirme | FR-18 | Türkçe karakterli sohbet → .md indir, aç | Roller, sıra, yanıt bilgisi doğru; ğ, ş, ı bozulmamış | ⏳ | ✅ 9 Ara: Türkçe karakterler (ğüşıöç İĞÜŞÖÇ) .md dosyasında bozulmadı |
+| TS-12 | .txt / .json indirme | FR-18 | Aynı sohbeti .txt ve .json indir | .json geçerli (ör. bir JSON görüntüleyicide açılır), tarih içerir | ⏳ | ✅ 9 Ara: .json indi ve açıldı |
 | TS-13 | Boş sohbet | KK-18 | Mesaj yokken | İndirme düğmesi pasif | ⏳ | ⏳ |
 
 ### 5.3 Kalıcılık (#8 birleşince)
@@ -175,4 +175,5 @@ belge modunda uzun prompt ve ilk yükleme dahil); NFR-2 ise ilk token süresini 
 | 4 | Gereksinim karşılaştırması | Should/Could önceliğinde eksikler: KK-3.4/3.5 (prompt varsayılana dönme), KK-8.2 (başlık değiştirme), KK-10.1 (silmeden önce onay), yanıt uzunluğu ayarı, KK-17.2 (tek tıkla tekrar dene) | [gereksinimler.md §8](gereksinimler.md#8-izlenebilirlik-matrisi) | Kod dondurma sonrası; raporda (#14) belirtilecek |
 | 5 | TS-02 denemesi (O-2) | PDF yüklü olduğunda "Belgelere göre cevapla" kendiliğinden açık geliyordu; genel bir soru ("türkiyenin başkenti neresi") belgede aranıp "belgede bulunamadı" cevabı aldı. Kullanıcı anahtarın açık olduğunu fark etmeyebilir | #13 test sonuçları PR'ı | ✅ Anahtar varsayılan olarak kapalı; kapalıyken "Belge hakkında soru sormak için anahtarı açın" ipucu |
 | 6 | TS-04 (O-2) | Yalnızca boşluktan oluşan mesaj gönderiliyor, kaydediliyor ve modele gidiyordu (KK-4.3) | #13 test sonuçları PR'ı | ✅ `app.py`: boş/boşluk mesaj gönderilmez, mesajlar kırpılarak kaydedilir |
-| 7 | TS-20 ekranı (O-2) | Yükleme alanının başlığı "en fazla 20 MB", Streamlit'in yazısı "200MB per file" diyordu | #13 test sonuçları PR'ı | ✅ `.streamlit/config.toml`: `maxUploadSize = 20` |
+| 7 | TS-20 ekranı (O-2) | Yükleme alanının başlığı "en fazla 20 MB", Streamlit'in yazısı "200MB per file" diyordu | #13 test sonuçları PR'ı | ✅ `.streamlit/config.toml`: `maxUploadSize = 20`; 9 Ara doğrulandı |
+| 8 | TS-11 denemesi (O-2) | "Çağrı, ğüşıöç İĞÜŞÖÇ yaz" isteğine model "Bu konuda emin değilim; bu eser hakkında güvenilir bilgim yok." cevabı verdi. Sistem promptundaki "uydurma yok" kuralı basit bir yazma isteğini de bilinmeyen bir eser sorusu gibi algılatıyor (aşırı temkin) | `prompts.py` (#6) | Açık: prompt ayarı Esma'ya bildirildi; raporda "uydurmama ↔ yardımcı olma dengesi" olarak tartışılacak |

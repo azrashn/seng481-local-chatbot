@@ -78,7 +78,7 @@ gösterildi. MacBook Air M2, gemma3:4b.*
 **Sonuçlar**
 - Otomatik: 9 Aralık, `main` üzerinde **127 test, 126 geçti, 1 atlandı** (gerçek ChromaDB testi;
   yalnızca chromadb kurulu olmayan ortamda atlanıyor). Ekipteki herkesin modülünün testi var.
-- Bulunan hatalar: 7 kayıt; 6'sı düzeltildi (2'si RAG, ağ erişimi/NFR-14, belge modu varsayılanı, boş mesaj gönderimi/KK-4.3, yükleme sınırı yazısı), 1'i gereksinim eksikleri listesi.
+- Bulunan hatalar: 8 kayıt; 6'sı düzeltildi (2'si RAG, ağ erişimi/NFR-14, belge modu varsayılanı, boş mesaj gönderimi/KK-4.3, yükleme sınırı yazısı), 1'i gereksinim eksikleri listesi, 1'i açık (model "uydurma yok" kuralı yüzünden basit bir yazma isteğini reddetti; prompt dengesi).
 - Performans (O-2, MacBook Air M2, gemma3:4b): model yükleme 2.04 sn, ilk token 0.17 sn,
   13.3 token/sn, 21 sayfalık PDF indeksleme 1.65 sn, RAG arama 0.02 sn. Bütün hedefler karşılandı.
 - Manuel senaryolar: *10–11 Aralık'ta tamamlanacak* (test planı bölüm 5).
