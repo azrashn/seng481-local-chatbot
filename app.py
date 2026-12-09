@@ -104,6 +104,8 @@ with st.sidebar:
 
 # Mesaj kutusu sayfanın altında çizilir; yazılan ya da karşılama ekranından seçilen soru
 prompt = st.chat_input("Mesajınızı yazın...") or st.session_state.pop("pending_prompt", None)
+# Yalnızca boşluktan oluşan mesaj gönderilmez (KK-4.3; test planı, bulunan hata #6)
+prompt = prompt.strip() if prompt and prompt.strip() else None
 
 # --- Sohbet geçmişi ---
 for msg in store.messages:

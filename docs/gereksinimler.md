@@ -4,13 +4,14 @@
 **Repo:** `azrashn/seng481-local-chatbot`
 **İlgili issue:** #3 – Gereksinim analizi dokümanı
 **Hazırlayan:** Belis Özçelik (RAG, test ve dokümantasyon)
-**Sürüm:** 1.2 · **Tarih:** 30.11.2026 · **Durum:** İncelemede
+**Sürüm:** 1.3 · **Tarih:** 09.12.2026 · **Durum:** Kod dondurma sonrası güncel
 
 | Sürüm | Tarih | Değişiklik | Yazar |
 |---|---|---|---|
 | 1.0 | 20.11.2026 | İlk sürüm | Belis Özçelik |
 | 1.1 | 29.11.2026 | Varsayılan model `gemma3:4b` (#5), persona seçimi (#6), proje takvimi ve cevap kalitesi gereksinimleri eklendi | Belis Özçelik |
 | 1.2 | 30.11.2026 | PR #17 inceleme düzeltmeleri: FR referansları, FR-3 kabul kriterleri koda göre ayrıldı, performans hedeflerinin ölçülmemiş olduğu belirtildi, NFR-10/11 doğrulama notları | Belis Özçelik |
+| 1.3 | 09.12.2026 | Kod dondurma (9 Ara) itibarıyla her gereksinimin uygulama durumu izlenebilirlik matrisine eklendi; NFR-11 notu güncellendi; NFR-14 için `server.address` ayarı eklendi | Belis Özçelik |
 
 ---
 
@@ -205,8 +206,8 @@ Her gereksinim şu biçimde verilmiştir: **kod – başlık**, öncelik, ilgili
 - KK-3.1: Değiştirilen sistem promptu bir sonraki mesajdan itibaren uygulanır. *(mevcut)*
 - KK-3.2: Başka bir persona seçildiğinde metin kutusu o personanın promptunu gösterir; bir personada yapılan düzenleme, oturum boyunca o personaya geri dönüldüğünde korunur. *(mevcut)*
 - KK-3.3: Uygulama ilk açıldığında "Genel asistan" personası seçili gelir. *(mevcut)*
-- KK-3.4: Sistem promptu boş bırakılırsa personanın varsayılan promptu kullanılır. *(planlandı – #6 ek düzeltmesi)*
-- KK-3.5: Kullanıcı düzenlediği promptu tek tıkla personanın varsayılan promptuna döndürebilir. *(planlandı – #6 ek düzeltmesi)*
+- KK-3.4: Sistem promptu boş bırakılırsa personanın varsayılan promptu kullanılır. *(uygulanmadı – 9 Ara kod dondurmasına yetişmedi)*
+- KK-3.5: Kullanıcı düzenlediği promptu tek tıkla personanın varsayılan promptuna döndürebilir. *(uygulanmadı – 9 Ara kod dondurmasına yetişmedi)*
 
 ### 4.2 Sohbet
 
@@ -418,10 +419,10 @@ Her gereksinim şu biçimde verilmiştir: **kod – başlık**, öncelik, ilgili
 |---|---|---|---|
 | NFR-9 | Kurulum tamamlandıktan sonra uygulama **internet bağlantısı olmadan** tüm özellikleriyle (sohbet, kayıt, dışa aktarma, RAG) çalışmalıdır. | Wi-Fi/ağ kapatılarak tüm UC'ler tekrar çalıştırılır. | Must |
 | NFR-10 | Kullanıcı mesajları, yanıtlar, yüklenen PDF'ler ve embedding'ler hiçbir dış sunucuya gönderilmemelidir. Tüm LLM ve embedding çağrıları yalnızca `localhost` üzerindeki Ollama'ya yapılır. | Kod incelemesi: tüm ağ çağrılarının yalnızca `localhost`'a yapıldığı kontrol edilir; ayrıca NFR-9'daki çevrimdışı test. Ağ trafiği izleme (ör. işletim sistemi ağ monitörü) zaman kalırsa yapılacak ek kontroldür. | Must |
-| NFR-11 | Üçüncü parti kütüphanelerin telemetrisi kapatılmalıdır: Streamlit için `.streamlit/config.toml` içinde `[browser] gatherUsageStats = false`, ChromaDB için `anonymized_telemetry=False`. | Yapılandırma dosyaları kod incelemesinde kontrol edilir. *Not: 30.11.2026 itibarıyla repoda `.streamlit/config.toml` yoktur; #7 veya ayrı bir issue ile eklenecektir.* | Must |
+| NFR-11 | Üçüncü parti kütüphanelerin telemetrisi kapatılmalıdır: Streamlit için `.streamlit/config.toml` içinde `[browser] gatherUsageStats = false`, ChromaDB için `anonymized_telemetry=False`. | Yapılandırma dosyaları kod incelemesinde kontrol edilir. ✅ İkisi de uygulandı (`.streamlit/config.toml` – PR #23; `src/rag.py` `open_collection()` – PR #24). | Must |
 | NFR-12 | Ücretli API anahtarı, hesap veya bulut servisi gerekmemelidir. | Kurulum adımları gözden geçirilir. | Must |
 | NFR-13 | Veritabanı, vektör deposu, yüklenen dosyalar ve loglar yalnızca proje klasöründe tutulmalı ve `.gitignore` ile repoya eklenmesi engellenmelidir. | `.gitignore` ve `git status` kontrolü. | Must |
-| NFR-14 | Streamlit sunucusu varsayılan olarak yalnızca yerel makineden erişilebilir şekilde (`server.address = "localhost"`) çalışmalıdır. | Aynı ağdaki başka cihazdan erişim denenir; erişilememelidir. | Should |
+| NFR-14 | Streamlit sunucusu varsayılan olarak yalnızca yerel makineden erişilebilir şekilde (`server.address = "localhost"`) çalışmalıdır. | Aynı ağdaki başka cihazdan erişim denenir; erişilememelidir. *Testte bulundu: ayar eksikti, terminalde "Network URL" görünüyordu; `.streamlit/config.toml`'a eklendi (test planı, bulunan hata #3).* | Should |
 
 ### 5.3 Kullanılabilirlik
 
@@ -756,32 +757,34 @@ flowchart LR
 
 ## 8. İzlenebilirlik Matrisi
 
-| Gereksinim | Öncelik | Issue | Use case | Test (#13) |
-|---|---|---|---|---|
-| FR-1 Modelleri listeleme | Must | mevcut, #7 | UC-2 | Birim (mock) + manuel |
-| FR-2 Model seçimi | Must | mevcut, #5 | UC-2 | Manuel |
-| FR-3 Sistem promptu | Should | mevcut, #6 | UC-2 | Manuel |
-| FR-4 Mesaj ve bağlam | Must | mevcut | UC-1 | Manuel + entegrasyon |
-| FR-5 Streaming | Must | mevcut | UC-1 | Manuel |
-| FR-6 Yeni sohbet | Must | mevcut, #10 | UC-1 | Manuel |
-| FR-7 SQLite kayıt | Must | #8 | UC-1 | Birim (`chat_store`) |
-| FR-8 Sohbet başlığı | Should | #8, #10 | UC-3 | Birim |
-| FR-9 Sohbet listesi / geri yükleme | Must | #8, #10 | UC-3 | Birim + manuel |
-| FR-10 Sohbet silme | Should | #8, #10 | UC-7 | Birim |
-| FR-11 Model parametreleri | Should | #10 | UC-2 | Manuel |
-| FR-12 Tema | Could | #10 | UC-2 | Manuel |
-| FR-13 Bağlam sınırı | Must | #9 | UC-1, UC-6 | Birim |
-| FR-14 Bağlantı hatası | Must | mevcut, #9 | UC-8 | Birim (mock) + manuel |
-| FR-15 Model hatası | Must | #9 | UC-2, UC-8 | Birim (mock) |
-| FR-16 Model yok | Must | mevcut, #9 | UC-8 | Manuel |
-| FR-17 Kesinti / zaman aşımı | Should | #9 | UC-1, UC-8 | Birim (mock) |
-| FR-18 Dışa aktarma | Should | #11 | UC-4 | Birim |
-| FR-19 Yanıt bilgileri | Could | #11 | UC-1 | Manuel |
-| FR-20 PDF yükleme | Must | #12 | UC-5 | Birim + manuel |
-| FR-21 İndeksleme | Must | #12 | UC-5 | Birim |
-| FR-22 Belgeye göre cevap | Must | #12 | UC-6 | Entegrasyon (örnek PDF) |
-| FR-23 Kaynak gösterme | Should | #12 | UC-6 | Manuel |
-| FR-24 Belge yönetimi | Should | #12 | UC-5 | Birim |
+| Gereksinim | Öncelik | Issue | Use case | Test (#13) | Uygulama durumu (9 Ara) |
+|---|---|---|---|---|---|
+| FR-1 Modelleri listeleme | Must | mevcut, #7 | UC-2 | Birim (mock) + manuel | ✅ |
+| FR-2 Model seçimi | Must | mevcut, #5 | UC-2 | Manuel | ✅ |
+| FR-3 Sistem promptu | Should | mevcut, #6 | UC-2 | Manuel | ⚠️ Kısmi: KK-3.4, KK-3.5 yok |
+| FR-4 Mesaj ve bağlam | Must | mevcut | UC-1 | Manuel + entegrasyon | ✅ |
+| FR-5 Streaming | Must | mevcut | UC-1 | Manuel | ✅ |
+| FR-6 Yeni sohbet | Must | mevcut, #10 | UC-1 | Manuel | ✅ |
+| FR-7 SQLite kayıt | Must | #8 | UC-1 | Birim (`chat_store`) | ✅ |
+| FR-8 Sohbet başlığı | Should | #8, #10 | UC-3 | Birim | ⚠️ Kısmi: otomatik başlık var, yeniden adlandırma (KK-8.2) yok |
+| FR-9 Sohbet listesi / geri yükleme | Must | #8, #10 | UC-3 | Birim + manuel | ✅ |
+| FR-10 Sohbet silme | Should | #8, #10 | UC-7 | Birim | ⚠️ Kısmi: silmeden önce onay (KK-10.1) sorulmuyor |
+| FR-11 Model parametreleri | Should | #10 | UC-2 | Manuel | ⚠️ Kısmi: temperature var, yanıt uzunluğu ayarı yok |
+| FR-12 Tema | Could | #10 | UC-2 | Manuel | ⏳ PR #29'da (koyu tema) |
+| FR-13 Bağlam sınırı | Must | #9 | UC-1, UC-6 | Birim | ✅ |
+| FR-14 Bağlantı hatası | Must | mevcut, #9 | UC-8 | Birim (mock) + manuel | ✅ |
+| FR-15 Model hatası | Must | #9 | UC-2, UC-8 | Birim (mock) | ✅ |
+| FR-16 Model yok | Must | mevcut, #9 | UC-8 | Manuel | ✅ |
+| FR-17 Kesinti / zaman aşımı | Should | #9 | UC-1, UC-8 | Birim (mock) | ✅ Yarım cevap korunuyor; tek tıkla tekrar dene (KK-17.2) yok |
+| FR-18 Dışa aktarma | Should | #11 | UC-4 | Birim | ✅ .md, .txt, .json |
+| FR-19 Yanıt bilgileri | Could | #11 | UC-1 | Manuel | ✅ |
+| FR-20 PDF yükleme | Must | #12 | UC-5 | Birim + manuel | ✅ |
+| FR-21 İndeksleme | Must | #12 | UC-5 | Birim | ✅ |
+| FR-22 Belgeye göre cevap | Must | #12 | UC-6 | Entegrasyon (örnek PDF) | ✅ |
+| FR-23 Kaynak gösterme | Should | #12 | UC-6 | Manuel | ✅ |
+| FR-24 Belge yönetimi | Should | #12 | UC-5 | Birim | ✅ |
+
+Durum, 9 Aralık kod dondurması anındaki `main` dalına göredir. ✅ tamamı, ⚠️ bir kısmı uygulandı, ⏳ açık PR'da. Bütün **Must** gereksinimler uygulandı; eksik kalanlar **Should/Could** önceliklidir ve final raporunda (#14) belirtilecektir.
 
 ---
 

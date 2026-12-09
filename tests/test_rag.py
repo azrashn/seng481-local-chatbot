@@ -471,6 +471,21 @@ def test_rag_messages_replaces_only_last_question():
     assert history[2]["content"] == "Gecikme bedeli ne kadar?"  # kayıtlı soru değişmez
 
 
+def test_rag_messages_drops_earlier_not_found_turns():
+    # Bulunan hata #10: geçmişteki "bulunamadı" cevapları modeli yanıltıyordu
+    history = [
+        {"role": "user", "content": "Türkiye'nin başkenti neresi?"},
+        {"role": "assistant", "content": NOT_FOUND_ANSWER, "model": "m", "duration": 1.0},
+        {"role": "user", "content": "Benim adım Belis."},
+        {"role": "assistant", "content": "Merhaba Belis!"},
+        {"role": "user", "content": "Grup odası en fazla kaç saat?"},
+    ]
+    sent = rag_messages(history, SOURCES)
+    assert [m["content"] for m in sent[:2]] == ["Benim adım Belis.", "Merhaba Belis!"]
+    assert sent[-1]["content"].endswith("Grup odası en fazla kaç saat?")
+    assert len(history) == 5  # kayıtlı sohbet değişmez
+
+
 def test_rag_messages_needs_a_question_last():
     with pytest.raises(ValueError):
         rag_messages([{"role": "assistant", "content": "x"}], SOURCES)

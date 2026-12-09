@@ -11,6 +11,17 @@ from src.config import DEFAULT_MODEL, DEFAULT_TEMPERATURE
 from src.errors import user_message
 
 
+# Sohbet edemeyen embedding modelleri (RAG için, #12) listede gösterilmez (KK-1.2).
+# Test planı, bulunan hata #9: nomic-embed-text seçilince "does not support chat" hatası.
+EMBEDDING_MODEL_HINTS = ("embed", "minilm", "bge-")
+
+
+def is_chat_model(name: str) -> bool:
+    """Model adı bir embedding modeline ait değilse True."""
+    base = name.split("/")[-1].lower()
+    return not any(hint in base for hint in EMBEDDING_MODEL_HINTS)
+
+
 def list_models_or_error() -> tuple[list[str], str | None]:
     """Yüklü Ollama modellerini ve varsa kullanıcıya gösterilecek hata mesajını döndürür.
 
@@ -19,7 +30,7 @@ def list_models_or_error() -> tuple[list[str], str | None]:
     """
     try:
         response = ollama.list()
-        models = [m.model for m in response.models]
+        models = [m.model for m in response.models if is_chat_model(m.model)]
     except Exception as exc:
         return [], user_message(exc)
     if not models:
