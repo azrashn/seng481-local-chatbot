@@ -54,6 +54,7 @@ onay (KK-10.1), yanıt uzunluğu ayarı (FR-11), tek tıkla tekrar dene (KK-17.2
 | Kaynak listesinde kullanılmayan sayfalar da çıkıyordu | Aynı deneme | Yalnızca cevapta "Kaynak N" diye anılan parçalar listeleniyor |
 | "3. madde" gibi sıra sayılarındaki nokta cümle sonu sanılıyordu | Birim test | Rakamdan sonraki nokta cümle sonu sayılmıyor |
 | `nomic-embed-text` Türkçe parçalar arasında uzaklık farkını küçük tutuyor (0.29–0.37) | Komut satırı denemesi | k=4 parça modele gidiyor; kısa belgelerde sorun yok. Uzun belgelerde Türkçe destekli bir embedding modeli ileride denenebilir |
+| Sohbet geçmişinde "bulunamadı" cevapları varken, cevabı belgede olan soruya da "bulunamadı" dedi | Manuel test (TS-21 tekrarı) | Belge modunda önceki "bulunamadı" cevapları modele gönderilmiyor |
 | ChromaDB geliştirme ortamında kurulamadı | — | Arayüzden bağımsız tasarım + sahte nesnelerle test; gerçek ChromaDB testi macOS ve Windows'ta çalıştırıldı |
 
 **Ekran görüntüsü**
@@ -78,7 +79,7 @@ gösterildi. MacBook Air M2, gemma3:4b.*
 **Sonuçlar**
 - Otomatik: 9 Aralık, `main` üzerinde **127 test, 126 geçti, 1 atlandı** (gerçek ChromaDB testi;
   yalnızca chromadb kurulu olmayan ortamda atlanıyor). Ekipteki herkesin modülünün testi var.
-- Bulunan hatalar: 9 kayıt; 7'si düzeltildi (2'si RAG, ağ erişimi/NFR-14, belge modu varsayılanı, boş mesaj gönderimi/KK-4.3, yükleme sınırı yazısı, embedding modelinin sohbet modeli listesinde görünmesi/KK-1.2), 1'i gereksinim eksikleri listesi, 1'i açık (model "uydurma yok" kuralı yüzünden basit bir yazma isteğini reddetti; prompt dengesi).
+- Bulunan hatalar: 10 kayıt; 8'i düzeltildi (3'ü RAG, ağ erişimi/NFR-14, belge modu varsayılanı, boş mesaj gönderimi/KK-4.3, yükleme sınırı yazısı, embedding modelinin sohbet modeli listesinde görünmesi/KK-1.2), 1'i gereksinim eksikleri listesi, 1'i açık (model "uydurma yok" kuralı yüzünden basit bir yazma isteğini reddetti; prompt dengesi).
 - Performans (O-2, MacBook Air M2, gemma3:4b): model yükleme 2.04 sn, ilk token 0.17 sn,
   13.3 token/sn, 21 sayfalık PDF indeksleme 1.65 sn, RAG arama 0.02 sn. Bütün hedefler karşılandı.
 - Manuel senaryolar: *10–11 Aralık'ta tamamlanacak* (test planı bölüm 5).

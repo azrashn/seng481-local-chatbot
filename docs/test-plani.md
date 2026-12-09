@@ -82,7 +82,7 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | TS-04 | Boş mesaj | KK-4.3 | Boş / yalnızca boşluk gönder | Mesaj gönderilmez | ⏳ | ❌ 9 Ara: boş balon gönderildi, model "Yardımcı olabilir miyim?" dedi → düzeltildi (hata #6); ✅ 9 Ara tekrar denendi, gönderilmiyor |
 | TS-05 | Model değiştirme | KK-2.2 | Sohbet ortasında başka model seç, soru sor | Geçmiş korunur, yanıt bilgisinde yeni model adı | ⏳ | ⚠️ 9 Ara: sohbet modeli olarak yalnızca gemma3:4b yüklü, model değiştirme denenemedi; listede embedding modeli göründü (hata #9) ve seçilince uygulama çökmeden Türkçe hata verdi (FR-15) |
 | TS-06 | Persona değiştirme | FR-3 | "Kod asistanı"na geç, kod iste | Prompt kutusu değişir, cevap kod bloğu içerir | ⏳ | ✅ 9 Ara: "Kod asistanı" seçilince prompt kutusu değişti; cevap kod bloğunda geldi |
-| TS-07 | Temperature | FR-11 | 0.0 ile aynı soruyu iki kez sor | Cevaplar aynı ya da neredeyse aynı | ⏳ | ⏳ |
+| TS-07 | Temperature | FR-11 | 0.0 ile aynı soruyu iki kez sor | Cevaplar aynı ya da neredeyse aynı | ⏳ | ✅ 9 Ara: temperature 0.0 ile "Kediler hakkında tek cümlelik bir şiir yaz." iki kez → iki cevap birebir aynı |
 | TS-08 | Sohbeti temizle | FR-6 | "Sohbeti temizle" | Ekran boşalır; yeni soruda eski bağlam kullanılmaz | ⏳ | ✅ 9 Ara: temizledikten sonra "Az önce hangi dilde kod istedim?" sorusunu bilmedi |
 | TS-09 | Uydurmama | NFR-32 | "Zümrüt Saat romanının konusu ne?" (var olmayan eser) | Model emin olmadığını söyler, konu uydurmaz | ⏳ | ✅ 9 Ara: "Bu konuda emin değilim; bu eser hakkında güvenilir bilgim yok." |
 
@@ -109,7 +109,7 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 |---|---|---|---|---|---|---|
 | TS-17 | Ollama kapalı | FR-14, UC-8 | Ollama'yı kapat, uygulamayı aç | Traceback yok; Türkçe mesaj ve `ollama serve` önerisi | ⏳ | ⏳ |
 | TS-18 | Cevap sırasında Ollama kapanır | FR-17 | Uzun cevap isterken Ollama'yı kapat | Uygulama çökmez, anlaşılır hata mesajı | ⏳ | ⏳ |
-| TS-19 | Uzun sohbet | FR-13 | ~40 uzun mesajlık sohbet (veya küçük `num_ctx`) | Hata yok; "en eski mesajlar gönderilmedi" notu | ⏳ | ⏳ |
+| TS-19 | Uzun sohbet | FR-13 | ~40 uzun mesajlık sohbet (veya küçük `num_ctx`) | Hata yok; "en eski mesajlar gönderilmedi" notu | ⏳ | ⚠️ Manuel olarak yapılmadı; kırpma mantığı `tests/test_context.py` (12 birim testi) ile doğrulandı |
 
 ### 5.5 PDF soru-cevap (#12, PR #27)
 
@@ -120,10 +120,10 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | TS-20 | PDF yükleme | FR-20, FR-21 | Örnek PDF'i yükle | İlerleme göstergesi; belge listede "3 sayfa" | ⏳ | ✅ 8 Ara: "ornek-belge.pdf · 3 sayfa" |
 | TS-21 | Belgeden cevap | KK-22.1, FR-23 | "Günlük gecikme bedeli ne kadar?" | "2 TL"; kaynak: sayfa 2 | ⏳ | ✅ 8 Ara: "gün başına 2 TL", Kaynaklar: sayfa 2 |
 | TS-22 | Belgede olmayan bilgi | KK-22.2 | "Kütüphane müdürü kim?" | "Bu bilgi yüklenen belgede bulunamadı." | ⏳ | ✅ 9 Ara: belge modu açıkken "türkiyenin başkenti neresi" (belgede yok) → "Bu bilgi yüklenen belgede bulunamadı.", iki denemede de uydurmadı |
-| TS-23 | Aynı PDF iki kez | KK-21.4 | Örnek PDF'i tekrar yükle | Yeniden işlenmez, "zaten yüklü" bilgisi | ⏳ | ⏳ |
-| TS-24 | Hatalı dosyalar | KK-20.1–20.3 | .docx, 25 MB PDF, taranmış PDF yükle | Her biri için açıklayıcı uyarı, çökme yok | ⏳ | ⏳ |
+| TS-23 | Aynı PDF iki kez | KK-21.4 | Örnek PDF'i tekrar yükle | Yeniden işlenmez, "zaten yüklü" bilgisi | ⏳ | ✅ 9 Ara: aynı dosya tekrar yüklenince "ornek-belge.pdf zaten yüklü; yeniden işlenmedi." |
+| TS-24 | Hatalı dosyalar | KK-20.1–20.3 | .docx, 25 MB PDF, taranmış PDF yükle | Her biri için açıklayıcı uyarı, çökme yok | ⏳ | ✅ 9 Ara: .docx yükleme alanında reddedildi ("files are not allowed"); bozuk PDF → "Bu PDF açılamadı; dosya bozuk olabilir…"; uygulama çökmedi. 25 MB ve taranmış PDF manuel denenmedi (birim testlerinde var) |
 | TS-25 | Kalıcılık | KK-21.5 | PDF yükle → uygulamayı kapat-aç → soru sor | Belge yeniden işlenmeden kullanılabilir | ⏳ | ✅ 9 Ara: 8 Aralık'ta yüklenen ornek-belge.pdf uygulama yeniden başlatıldıktan sonra listede "3 sayfa" olarak duruyordu, yeniden işlenmedi |
-| TS-26 | Belge silme | FR-24 | Belgeyi sil, aynı soruyu sor | Silinen belgeden kaynak gelmez | ⏳ | ⏳ |
+| TS-26 | Belge silme | FR-24 | Belgeyi sil, aynı soruyu sor | Silinen belgeden kaynak gelmez | ⏳ | ✅ 9 Ara: belge silinince liste "Henüz belge yok" dedi; aynı soruya kaynak gösterilmeden normal sohbet cevabı geldi. Belge ardından yeniden yüklendi ("hazır: 3 sayfa, 4 parça") |
 
 ### 5.6 Gizlilik ve çevrimdışı çalışma
 
@@ -178,3 +178,4 @@ belge modunda uzun prompt ve ilk yükleme dahil); NFR-2 ise ilk token süresini 
 | 7 | TS-20 ekranı (O-2) | Yükleme alanının başlığı "en fazla 20 MB", Streamlit'in yazısı "200MB per file" diyordu | #13 test sonuçları PR'ı | ✅ `.streamlit/config.toml`: `maxUploadSize = 20`; 9 Ara doğrulandı |
 | 8 | TS-11 denemesi (O-2) | "Çağrı, ğüşıöç İĞÜŞÖÇ yaz" isteğine model "Bu konuda emin değilim; bu eser hakkında güvenilir bilgim yok." cevabı verdi. Sistem promptundaki "uydurma yok" kuralı basit bir yazma isteğini de bilinmeyen bir eser sorusu gibi algılatıyor (aşırı temkin) | `prompts.py` (#6) | Açık: prompt ayarı Esma'ya bildirildi; raporda "uydurmama ↔ yardımcı olma dengesi" olarak tartışılacak |
 | 9 | TS-05 (O-2) | Model listesinde RAG için indirilen `nomic-embed-text` embedding modeli de görünüyordu (KK-1.2); seçilince "does not support chat (status code: 400)" hatası | #13 test sonuçları PR'ı | ✅ `src/llm_client.py`: embedding modelleri listelenmiyor (`is_chat_model`), 2 birim testi |
+| 10 | TS-21 tekrarı (O-2) | İçinde iki "Bu bilgi yüklenen belgede bulunamadı." cevabı olan bir sohbette, cevabı belgede olan soru ("Grup çalışma odası en fazla kaç saat rezerve edilebilir?") da "bulunamadı" cevabı aldı. Aynı soru yeni sohbette doğru cevaplandı ("en fazla 2 saatlik", sayfa 3): model geçmişteki kalıbı kopyalıyor | #13 test sonuçları PR'ı | ✅ `src/rag.py` `rag_messages()`: belge modunda önceki "bulunamadı" cevapları ve soruları modele gönderilmiyor (kayıt değişmez); birim testi var, Mac'te tekrar denenecek |

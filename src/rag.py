@@ -528,7 +528,25 @@ def rag_messages(history: Sequence[dict], sources: Sequence[Source]) -> list[dic
     if not history or history[-1]["role"] != "user":
         raise ValueError("Son mesaj kullanıcı mesajı olmalı")
     *earlier, last = history
+    earlier = _drop_not_found_turns(earlier)
     return [*earlier, {"role": "user", "content": build_rag_prompt(last["content"], sources)}]
+
+
+def _drop_not_found_turns(messages: Sequence[dict]) -> list[dict]:
+    """Önceki "belgede bulunamadı" cevaplarını ve onlara ait soruları çıkarır.
+
+    Küçük model, geçmişte bu cevabı gördüğünde kalıbı tekrarlıyor ve cevabı
+    belgede olan soruya da "bulunamadı" diyordu (test planı, bulunan hata #10).
+    Kayıtlı sohbet değişmez; yalnızca modele gönderilen liste kısalır.
+    """
+    kept: list[dict] = []
+    for msg in messages:
+        if msg["role"] == "assistant" and msg["content"].strip().startswith(NOT_FOUND_ANSWER):
+            if kept and kept[-1]["role"] == "user":
+                kept.pop()
+            continue
+        kept.append(msg)
+    return kept
 
 
 def answer_with_sources(answer: str, sources: Sequence[Source]) -> tuple[str, str]:
