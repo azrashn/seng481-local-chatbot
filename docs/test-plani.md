@@ -132,7 +132,7 @@ Durum: ⏳ çalıştırılmadı · ✅ geçti · ❌ kaldı (not sütununa hata/
 | TS-27 | İnternetsiz kullanım | NFR-9 | Wi-Fi'yi kapat; TS-02, TS-11, TS-21'i tekrarla | Hepsi çalışır | ⏳ | ⏳ |
 | TS-28 | Telemetri kapalı | NFR-11 | `.streamlit/config.toml` ve `open_collection()` kontrolü | `gatherUsageStats = false`, `anonymized_telemetry=False` | ✅ kod incelemesi (9 Ara), ortamdan bağımsız | ✅ |
 | TS-29 | Yalnızca yerel istekler | NFR-10 | Kodda `ollama`/HTTP çağrılarını incele | Yalnızca `localhost:11434` | ✅ kod incelemesi (9 Ara): dışarıya istek yalnızca `ollama` (localhost) ve yerel ChromaDB üzerinden; başka HTTP istemcisi yok | ✅ |
-| TS-30 | Ağdan erişim kapalı | NFR-14 | `streamlit run app.py` çıktısına bak | Yalnızca "Local URL" görünür, "Network URL" görünmez | ⏳ | ⏳ |
+| TS-30 | Ağdan erişim kapalı | NFR-14 | `streamlit run app.py` çıktısına bak | Yalnızca "Local URL" görünür, "Network URL" görünmez | ⏳ | ✅ 9 Ara: "Uvicorn server started on localhost:8501", yalnızca `URL: http://localhost:8501` (düzeltmeden önce `Network URL: http://192.168.1.100:8501` da görünüyordu) |
 
 ## 6. Performans ölçümleri (NFR-1…NFR-8)
 
@@ -171,6 +171,6 @@ belge modunda uzun prompt ve ilk yükleme dahil); NFR-2 ise ilk token süresini 
 |---|---|---|---|---|
 | 1 | `python -m src.rag` (Mac) | Varsayılan temperature ile aynı soruya bir kez doğru, bir kez "bulunamadı" cevabı; kaynak listesi kullanılmayan sayfaları da gösteriyordu | PR #24 | ✅ Düzeltildi (RAG'de temperature 0, yalnızca atıf yapılan kaynaklar) |
 | 2 | Birim test | Parçalama, "3. madde" gibi sıra sayılarındaki noktayı cümle sonu sayıyordu | PR #24 | ✅ Düzeltildi |
-| 3 | TS-30 / kod incelemesi (O-2) | `server.address` ayarı yoktu; terminalde "Network URL: 172.20.10.2:8501" görünüyordu, uygulama aynı ağdaki başka cihazlardan açılabiliyordu (NFR-14) | #13 test sonuçları PR'ı | ✅ `.streamlit/config.toml`'a `address = "localhost"` eklendi; TS-30 ile doğrulanacak |
+| 3 | TS-30 / kod incelemesi (O-2) | `server.address` ayarı yoktu; terminalde "Network URL: 172.20.10.2:8501" görünüyordu, uygulama aynı ağdaki başka cihazlardan açılabiliyordu (NFR-14) | #13 test sonuçları PR'ı | ✅ `.streamlit/config.toml`'a `address = "localhost"` eklendi; TS-30 ile doğrulandı (O-2) |
 | 4 | Gereksinim karşılaştırması | Should/Could önceliğinde eksikler: KK-3.4/3.5 (prompt varsayılana dönme), KK-8.2 (başlık değiştirme), KK-10.1 (silmeden önce onay), yanıt uzunluğu ayarı, KK-17.2 (tek tıkla tekrar dene) | [gereksinimler.md §8](gereksinimler.md#8-izlenebilirlik-matrisi) | Kod dondurma sonrası; raporda (#14) belirtilecek |
 | 5 | TS-02 denemesi (O-2) | PDF yüklü olduğunda "Belgelere göre cevapla" kendiliğinden açık geliyordu; genel bir soru ("türkiyenin başkenti neresi") belgede aranıp "belgede bulunamadı" cevabı aldı. Kullanıcı anahtarın açık olduğunu fark etmeyebilir | #13 test sonuçları PR'ı | ✅ Anahtar varsayılan olarak kapalı; kapalıyken "Belge hakkında soru sormak için anahtarı açın" ipucu |
