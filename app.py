@@ -103,7 +103,10 @@ for msg in store.messages:
             st.caption(format_response_info(msg))
 
 # --- Yeni mesaj ---
-if prompt := st.chat_input("Mesajınızı yazın..."):
+prompt = st.chat_input("Mesajınızı yazın...")
+# Yalnızca boşluktan oluşan mesaj gönderilmez (KK-4.3; test planı, bulunan hata #6)
+if prompt and prompt.strip():
+    prompt = prompt.strip()
     is_new_chat = store.current_id is None
     store.add_message("user", prompt)
     with st.chat_message("user"):

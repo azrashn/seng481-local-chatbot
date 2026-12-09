@@ -47,11 +47,16 @@ def render_sidebar() -> list[str] | None:
         st.caption("Henüz belge yok. Bir PDF yükleyip içeriği hakkında soru sorabilirsiniz.")
         return None
 
+    # Varsayılan kapalı: açık gelince genel sorular da belgede aranıyor ve kullanıcı
+    # fark etmeden "belgede bulunamadı" cevabı alıyordu (test planı, bulunan hata #5).
     doc_mode = st.toggle(
         "Belgelere göre cevapla",
-        value=True,
+        value=False,
+        key="doc_mode",
         help="Açıkken sorular seçili belgelere dayanarak cevaplanır ve kaynak gösterilir.",
     )
+    if not doc_mode:
+        st.caption("Belge hakkında soru sormak için anahtarı açın.")
     selected = []
     for doc in docs:
         check_col, delete_col = st.columns([5, 1])
