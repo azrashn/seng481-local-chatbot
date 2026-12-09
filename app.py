@@ -22,11 +22,12 @@ from src.errors import user_message
 from src.llm_client import list_models_or_error, stream_chat
 
 import rag_panel
+import ui
 from src.config import RAG_TEMPERATURE
 
 st.set_page_config(page_title=APP_TITLE, page_icon=APP_ICON)
-st.title(f"{APP_ICON} {APP_TITLE}")
-st.caption("Model tamamen kendi bilgisayarınızda çalışır; verileriniz dışarı çıkmaz.")
+ui.inject_css()
+ui.header(APP_ICON, APP_TITLE, "Model tamamen kendi bilgisayarınızda çalışır; verileriniz dışarı çıkmaz.")
 
 if "store" not in st.session_state:
     st.session_state.store = ChatStore(DB_PATH)
@@ -51,7 +52,7 @@ with st.sidebar:
         ):
             store.open_conversation(conv["id"])
             st.rerun()
-        if delete_col.button("🗑️", key=f"delete_{conv['id']}", help="Sohbeti sil"):
+        if delete_col.button("×", key=f"delete_{conv['id']}", help="Sohbeti sil"):
             store.delete_conversation(conv["id"])
             st.rerun()
     st.divider()
@@ -80,10 +81,16 @@ with st.sidebar:
         format="%.1f",
         help="Düşük değer daha tutarlı, yüksek değer daha yaratıcı cevaplar üretir.",
     )
-    # key persona'ya bağlı: persona değişince metin kutusu yeni promptla yenilenir
-    system_prompt = st.text_area(
-        "Sistem promptu", PERSONAS[persona], height=260, key=f"prompt_{persona}"
-    )
+    # Uzun olduğu için kapalı gelir. key persona'ya bağlı: persona değişince
+    # metin kutusu yeni promptla yenilenir
+    with st.expander("🧠 Sistem promptu"):
+        system_prompt = st.text_area(
+            "Sistem promptu",
+            PERSONAS[persona],
+            height=240,
+            key=f"prompt_{persona}",
+            label_visibility="collapsed",
+        )
 
     if st.button("🗑️ Sohbeti temizle", help="Geçerli sohbeti siler"):
         store.clear()
@@ -95,6 +102,11 @@ with st.sidebar:
     # Belge modu açıksa seçili belgelerin kimlikleri, kapalıysa None
     doc_ids = rag_panel.render_sidebar()
 
+# Mesaj kutusu sayfanın altında çizilir; yazılan ya da karşılama ekranından seçilen soru
+prompt = st.chat_input("Mesajınızı yazın...") or st.session_state.pop("pending_prompt", None)
+# Yalnızca boşluktan oluşan mesaj gönderilmez (KK-4.3; test planı, bulunan hata #6)
+prompt = prompt.strip() if prompt and prompt.strip() else None
+
 # --- Sohbet geçmişi ---
 for msg in store.messages:
     with st.chat_message(msg["role"]):
@@ -102,11 +114,15 @@ for msg in store.messages:
         if "model" in msg:
             st.caption(format_response_info(msg))
 
+# Boş sohbette karşılama ve örnek sorular
+if not store.messages and not prompt:
+    suggestion = ui.welcome(model)
+    if suggestion:
+        st.session_state.pending_prompt = suggestion
+        st.rerun()
+
 # --- Yeni mesaj ---
-prompt = st.chat_input("Mesajınızı yazın...")
-# Yalnızca boşluktan oluşan mesaj gönderilmez (KK-4.3; test planı, bulunan hata #6)
-if prompt and prompt.strip():
-    prompt = prompt.strip()
+if prompt:
     is_new_chat = store.current_id is None
     store.add_message("user", prompt)
     with st.chat_message("user"):

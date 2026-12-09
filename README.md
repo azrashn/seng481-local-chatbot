@@ -23,6 +23,7 @@ Açık kaynak bir büyük dil modelini (LLM) **tamamen kendi bilgisayarımızda*
 ```
 app.py              # sadece arayüz (Streamlit)
 prompts.py          # sistem promptları ve personalar
+ui.py               # arayüz cilası: stil, başlık, karşılama ekranı
 export.py           # sohbeti .md/.txt olarak dışa aktarma
 src/config.py       # varsayılan model ve sabitler
 src/llm_client.py   # Ollama çağrıları (model listesi, akışlı sohbet)

@@ -1,11 +1,15 @@
 # Uygulamanın renk teması (Issue #10)
 [theme]
-base = "light"
-primaryColor = "#4F46E5"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#EEF2FF"
-textColor = "#1E1B4B"
+base = "dark"
+primaryColor = "#D946EF"
+backgroundColor = "#0E0A1F"
+secondaryBackgroundColor = "#1A1236"
+textColor = "#F5F0FF"
 font = "sans serif"
+
+# Sağ üstteki "Deploy" düğmesini gizler (uygulama yerelde çalışır)
+[client]
+toolbarMode = "minimal"
 
 # Streamlit kullanım istatistiği (telemetri) gönderimini kapatır
 [browser]
