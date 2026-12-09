@@ -14,3 +14,6 @@ gatherUsageStats = false
 # Uygulama yalnızca bu bilgisayardan açılabilsin; aynı ağdaki başka cihazlar erişemesin (NFR-14)
 [server]
 address = "localhost"
+# Yükleme alanında gösterilen sınır, uygulamanın kabul ettiği PDF sınırıyla aynı olsun
+# (src/config.py MAX_PDF_MB; test planı, bulunan hata #7)
+maxUploadSize = 20
