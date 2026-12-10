@@ -24,12 +24,13 @@ Açık kaynak bir büyük dil modelini (LLM) **tamamen kendi bilgisayarımızda*
 app.py              # sadece arayüz (Streamlit)
 prompts.py          # sistem promptları ve personalar
 ui.py               # arayüz cilası: stil, başlık, karşılama ekranı
-export.py           # sohbeti .md/.txt olarak dışa aktarma
+export.py           # sohbeti .md/.txt/.json olarak dışa aktarma
 src/config.py       # varsayılan model ve sabitler
 src/llm_client.py   # Ollama çağrıları (model listesi, akışlı sohbet)
 src/context.py      # uzun sohbetlerde bağlam kırpma
 src/errors.py       # Ollama hatalarını anlaşılır Türkçe mesaja çevirme
 src/chat_store.py   # sohbetleri SQLite'a kaydeden katman (data/chats.db)
+src/rag.py          # PDF soru-cevap: parçalama, embedding, ChromaDB araması
 ```
 
 ## Kurulum
@@ -67,9 +68,9 @@ src/chat_store.py   # sohbetleri SQLite'a kaydeden katman (data/chats.db)
 - [x] Sohbet geçmişi (bağlamı hatırlama)
 - [x] Cevabın akarak gelmesi (streaming)
 - [x] Model seçimi ve düzenlenebilir sistem promptu
-- [x] Sohbeti `.txt` / `.md` olarak indirme, her cevapta yanıt süresi ve model bilgisi
+- [x] Sohbeti `.md` / `.txt` / `.json` olarak indirme, her cevapta yanıt süresi ve model bilgisi
 - [x] Sohbetleri kaydetme (SQLite), eski sohbetleri açma ve silme
-- [ ] PDF yükleyip belgeye göre soru sorma (RAG)
+- [x] PDF yükleyip belgeye göre soru sorma (RAG), kaynak sayfası gösterilir
 - [x] Model karşılaştırma raporu
 
 ## Çalışma düzeni
