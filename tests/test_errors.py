@@ -78,3 +78,16 @@ def test_messages_are_turkish_and_actionable():
     cases = [ConnectionError(), TimeoutError(), ResponseError("not found", 404), RuntimeError("x")]
     for err in cases:
         assert user_message(err, model="gemma3:4b").strip()
+
+
+class RemoteProtocolError(Exception):
+    """httpx.RemoteProtocolError'ın yerine geçen sahte sınıf (sınıf adı aynı)."""
+
+
+def test_connection_dropped_mid_answer():
+    exc = RemoteProtocolError("peer closed connection without sending complete message body (incomplete chunked read)")
+    assert user_message(exc) == OLLAMA_DOWN
+
+
+def test_connection_dropped_by_message_only():
+    assert user_message(RuntimeError("incomplete chunked read")) == OLLAMA_DOWN

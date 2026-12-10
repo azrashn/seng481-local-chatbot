@@ -22,9 +22,14 @@ def _is_connection_error(exc: BaseException) -> bool:
     if isinstance(exc, ConnectionError):
         return True
     names = _class_names(exc)
-    if names & {"ConnectError", "ConnectTimeout", "ConnectionRefusedError"}:
+    # Cevap sırasında Ollama kapanırsa httpx bağlantının yarıda kesildiğini bildirir.
+    if names & {"ConnectError", "ConnectTimeout", "ConnectionRefusedError", "RemoteProtocolError"}:
         return True
-    return "failed to connect" in str(exc).lower()
+    text = str(exc).lower()
+    return any(
+        marker in text
+        for marker in ("failed to connect", "peer closed connection", "incomplete chunked read")
+    )
 
 
 def _is_timeout(exc: BaseException) -> bool:
