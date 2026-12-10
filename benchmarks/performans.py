@@ -108,7 +108,8 @@ def main() -> None:
     embed = ollama_embedder()
     embed(["ısınma"])  # embedding modeli belleğe yüklensin
     indeksleme = []
-    with tempfile.TemporaryDirectory() as gecici:
+    # Windows'ta ChromaDB dosyaları açık kaldığı için geçici klasör silinirken hata verebilir.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as gecici:
         for i in range(TEKRAR):
             index = DocumentIndex(open_collection(Path(gecici) / f"db{i}"), embed)
             t = time.perf_counter()
