@@ -56,8 +56,8 @@ ve dışa aktarma yeni katmanlara taşındı. Öğrenilen: ortak dosyaya dokunan
 - Elle (9 Aralık, test planı): TS-14 (kapat-aç, mesajlar eksiksiz), TS-15 (geri yüklenen sohbette model
   eski mesajları hatırlıyor), TS-16 (silme) ✅.
 - NFR-5 (200 mesajlık sohbet ≤ 1 sn): 200 mesajlık sohbet **0,3 ms** ortalamada geri yüklendi
-  (5 denemede 0,2–0,5 ms; geliştirme ortamı, Linux, dosya tabanlı SQLite). Hedefin binlerce kat altında;
-  Windows'ta da `benchmarks`'taki gibi aynı betikle tekrarlanabilir.
+  (5 denemede 0,2–0,5 ms; geliştirme ortamı, Linux, dosya tabanlı SQLite). Hedefin çok altında;
+  Windows'ta ölçülmedi, ölçüm ek betikle değil, `ChatStore` ile doğrudan yapıldı.
 
 **Eksikler (Should/Could, raporda belirtilecek)**
 - Sohbet başlığını değiştirme (KK-8.2) yok.
@@ -125,7 +125,8 @@ bütçe sınırına çok yakın isteklerde küçük sapmalar olabilir.
 **Sonuçlar**
 - 13 birim test (`tests/test_errors.py`), 4 test `list_models_or_error` için, 5 test süresiz mesajlar için.
 - Elle (9 Aralık): TS-17 (Ollama kapalıyken açılış: traceback yok, `ollama serve` önerisi) ✅; TS-18
-  (cevap yazılırken Ollama kapanır: çökme yok, gelen kısım etiketle korunuyor) ✅.
+  (cevap yazılırken Ollama kapanır: çökme yok, gelen kısım etiketle korunuyor) ✅. TS-18'deki genel hata
+  mesajı (bulgu #11) PR #32 ile düzeltildi; düzeltme birim testle doğrulandı, elle yeniden denenmedi.
 - Bu çalışmada elle de denendi: `OLLAMA_HOST` kapalı bir adrese verildiğinde kenar çubuğunda
   "Ollama'ya bağlanılamadı. Ollama uygulamasını başlatın veya terminalde `ollama serve` komutunu çalıştırın…" görüldü.
 
@@ -136,8 +137,8 @@ ya da sayfayı yeniler.
 
 ## Öğrenilenler (kısa)
 
-- Katmanlı yapı sayesinde dört kişi aynı anda çalıştı; `ChatStore` arayüzünü sabit tutmak #8'i yalnızca
-  tek dosyalık bir değişiklik yaptı.
+- Katmanlı yapı sayesinde dört kişi aynı anda çalıştı; `ChatStore` arayüzünü sabit tutmak sayesinde #8'in
+  çekirdeği `chat_store.py`'de kaldı; `app.py`'ye yalnızca sohbet listesi eklendi.
 - Hatanın bir kısmını birim testler, bir kısmını yalnızca gerçek kullanım yakaladı (kayıt sırasının
   zaman damgası eşitliği, yarım cevabın süresiz kaydı). Hata yollarını elle de denemek gerekiyor.
 - Kod incelemesi gerçek hata buldu (yarım cevap çökmesi): PR'ı yazan kişi bu senaryoyu kendi denemesinde
