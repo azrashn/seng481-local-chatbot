@@ -143,15 +143,20 @@ henüz ölçülmemiş varsayımlardır. Her ortamda ölçülüp aşağıya yazı
 | Ölçüm | Hedef | O-1 | O-2 |
 |---|---|---|---|
 | Arayüz açılışı (NFR-1) | ≤ 5 sn | | |
-| Modelin ilk yüklenmesi (NFR-3) | ≤ 30 sn | | ✅ 2.04 sn |
-| Kısa soruda ilk token (NFR-2) | ≤ 5 sn | | ✅ 0.17 sn |
-| Üretim hızı, token/sn (NFR-4) | ≥ 5 | | ✅ 13.3 token/sn |
-| 21 sayfalık PDF indeksleme (NFR-6) | ≤ 60 sn | | ✅ 1.65 sn (28 parça) |
-| RAG arama, model hariç (NFR-7) | ≤ 1 sn | | ✅ 0.02 sn |
+| Modelin ilk yüklenmesi (NFR-3) | ≤ 30 sn | ✅ 2.27 sn | ✅ 2.04 sn |
+| Kısa soruda ilk token (NFR-2) | ≤ 5 sn | ✅ 0.05 sn | ✅ 0.17 sn |
+| Üretim hızı, token/sn (NFR-4) | ≥ 5 | ✅ 116.7 token/sn | ✅ 13.3 token/sn |
+| 21 sayfalık PDF indeksleme (NFR-6) | ≤ 60 sn | ✅ 0.38 sn | ✅ 1.65 sn (28 parça) |
+| RAG arama, model hariç (NFR-7) | ≤ 1 sn | ✅ 0.03 sn | ✅ 0.02 sn |
 
 Arayüz açılışı dışındaki bütün ölçümler tek komutla alınır:
 `python benchmarks/performans.py` (3 tekrarın ortalaması; tabloyu kendisi yazar).
 Arayüz açılışı kronometreyle ölçülür: `streamlit run` komutundan sayfa kullanılabilir olana kadar.
+
+O-1 ölçümü: `benchmarks/performans.py`, gemma3:4b + nomic-embed-text; değerler ısınmış ikinci çalıştırmanın
+3 tekrar ortalamasıdır. İlk çalıştırmada (ChromaDB ve embedding modeli yeni başlarken) model yükleme 14.29 sn,
+indeksleme 3.03 sn, RAG aramanın ortalaması 1.68 sn (ilk arama 4.96 sn, sonraki ikisi 0.04 sn) idi; RAG arama
+hedefi (≤ 1 sn) yalnızca bu ilk çalıştırmada aşıldı.
 
 O-2 ölçümü: 9 Aralık, `benchmarks/performans.py`, gemma3:4b + nomic-embed-text, Python 3.12.10,
 ollama paketi 0.6.3; 3 tekrarın ortalaması (tek tek: yükleme 2.63 / 1.87 / 1.62 sn; ilk token
@@ -179,4 +184,4 @@ belge modunda uzun prompt ve ilk yükleme dahil); NFR-2 ise ilk token süresini 
 | 8 | TS-11 denemesi (O-2) | "Çağrı, ğüşıöç İĞÜŞÖÇ yaz" isteğine model "Bu konuda emin değilim; bu eser hakkında güvenilir bilgim yok." cevabı verdi. Sistem promptundaki "uydurma yok" kuralı basit bir yazma isteğini de bilinmeyen bir eser sorusu gibi algılatıyor (aşırı temkin) | `prompts.py` (#6) | Açık: prompt ayarı Esma'ya bildirildi; raporda "uydurmama ↔ yardımcı olma dengesi" olarak tartışılacak |
 | 9 | TS-05 (O-2) | Model listesinde RAG için indirilen `nomic-embed-text` embedding modeli de görünüyordu (KK-1.2); seçilince "does not support chat (status code: 400)" hatası | #13 test sonuçları PR'ı | ✅ `src/llm_client.py`: embedding modelleri listelenmiyor (`is_chat_model`), 2 birim testi |
 | 10 | TS-21 tekrarı (O-2) | İçinde iki "Bu bilgi yüklenen belgede bulunamadı." cevabı olan bir sohbette, cevabı belgede olan soru ("Grup çalışma odası en fazla kaç saat rezerve edilebilir?") da "bulunamadı" cevabı aldı. Aynı soru yeni sohbette doğru cevaplandı ("en fazla 2 saatlik", sayfa 3): model geçmişteki kalıbı kopyalıyor | #13 test sonuçları PR'ı | ✅ `src/rag.py` `rag_messages()`: belge modunda önceki "bulunamadı" cevapları ve soruları modele gönderilmiyor (kayıt değişmez); birim testi var, Mac'te tekrar denenecek |
-| 11 | TS-18 (O-2) | Cevap sırasında Ollama kapanınca mesaj "Beklenmeyen bir hata oluştu… Ayrıntı: peer closed connection without sending complete message body (incomplete chunked read)" oldu; bağlantının koptuğu ve Ollama'nın başlatılması gerektiği söylenmiyor (FR-17, NFR-18) | `src/errors.py` (#9) | Açık: `_is_connection_error` httpx `RemoteProtocolError` / "peer closed connection" durumunu tanımıyor; Esma'ya bildirildi |
+| 11 | TS-18 (O-2) | Cevap sırasında Ollama kapanınca mesaj "Beklenmeyen bir hata oluştu… Ayrıntı: peer closed connection without sending complete message body (incomplete chunked read)" oldu; bağlantının koptuğu ve Ollama'nın başlatılması gerektiği söylenmiyor (FR-17, NFR-18) | `src/errors.py` (#9) | ✅ Düzeltildi (PR #32): `_is_connection_error` artık httpx `RemoteProtocolError` ve "peer closed connection" durumunu da tanıyor, "Ollama kapalı" mesajı gösteriliyor; 2 birim test |
